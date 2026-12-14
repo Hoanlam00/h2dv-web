@@ -530,7 +530,7 @@
                     <span class="font-bold ${out ? 'text-red-500' : 'text-amber-500'}">${out ? 'Đã bán hết' : `còn ${p.slots.left} suất`}</span>
                 </div>
                 <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div class="h-full rounded-full ${out ? 'bg-red-500' : 'bg-amber-400'} transition-all duration-700" style="width:${pct}%"></div>
+                    <div class="h-full rounded-full ${out || sold > t / 2 ? 'bg-red-500' : 'bg-amber-400'} transition-all duration-700" style="width:${pct}%"></div>
                 </div>
             </div>`;
         }
