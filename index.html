@@ -140,6 +140,21 @@
                 <!-- Scrollable Content Body -->
                 <div class="p-6 sm:p-8 max-h-[72vh] overflow-y-auto space-y-7 text-sm">
                     
+                    <!-- Kênh mẫu -->
+                    <div id="detail-sample-box" class="hidden">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
+                            <span class="w-6 h-6 rounded-lg bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 flex items-center justify-center">
+                                <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                            </span>
+                            Kênh mẫu
+                        </h3>
+                        <a id="detail-sample-link" href="#" target="_blank" rel="noopener" class="flex items-center gap-3 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-100 dark:border-red-900/50 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors">
+                            <span class="w-9 h-9 rounded-lg bg-red-600 text-white flex items-center justify-center flex-none"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
+                            <span id="detail-sample-name" class="font-bold text-slate-900 dark:text-white">@</span>
+                            <i data-lucide="external-link" class="w-4 h-4 ml-auto text-slate-400"></i>
+                        </a>
+                    </div>
+
                     <!-- Section 1: Gồm 2 lệnh -->
                     <div>
                         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
@@ -206,11 +221,11 @@
                 <div class="px-6 py-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <button id="detail-demo-trigger" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
                         <i data-lucide="play-circle" class="w-4 h-4 text-blue-600"></i>
-                        Xem Demo trực quan
+                        Video hướng dẫn
                     </button>
                     <button id="detail-install-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition-all active:scale-95">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Nhận Plugin (VIP)</span>
+                        <span>Nhận skill</span>
                     </button>
                 </div>
             </div>
@@ -349,6 +364,9 @@
                                 <polygon points="197,97 191,108 203,108" fill="#e2e8f0"/>
                                 <rect x="168" y="94" width="14" height="7" fill="#dc2626"/><rect x="211" y="83" width="14" height="7" fill="#3b82f6"/>`,
             demoDraw: drawQuansuDemo,
+            cover: 'images/quansu-cover.jpg',
+            download: 'downloads/quansu-studio-plugin.zip',
+            sampleChannel: { name: '@ふくろー部長', url: 'https://www.youtube.com/@%E3%81%B5%E3%81%8F%E3%82%8D%E3%83%BC%E9%83%A8%E9%95%B7' },
             guideVideo: 'videos/huong-dan-quan-su-studio.mp4',
             guidePoster: 'videos/huong-dan-quan-su-studio.jpg'
         };
@@ -393,39 +411,22 @@
             grid.innerHTML = PLUGINS.map(PLUGIN => `
                 <article class="group bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-200/60 dark:hover:shadow-black/40 hover:-translate-y-1 transition-all duration-300 flex flex-col">
                     
-                    <!-- Thumbnail Visual -->
-                    <div class="relative h-44 bg-gradient-to-br ${PLUGIN.gradient} p-4 flex flex-col justify-between overflow-hidden">
-                        <div class="absolute inset-0 pointer-events-none group-hover:scale-105 transition-transform duration-500">
-                            <svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                                ${PLUGIN.thumbSvg}
-                            </svg>
-                        </div>
-
-                        <!-- Top Badges Row -->
-                        <div class="relative z-10 flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400/95 text-slate-950 shadow-sm">
-                                <i data-lucide="crown" class="w-3 h-3 fill-slate-950"></i> ${PLUGIN.tier}
-                            </span>
-                            <span class="px-2.5 py-1 rounded-lg bg-black/45 backdrop-blur-xs text-white text-[11px] font-medium border border-white/10">
-                                ${PLUGIN.style}
-                            </span>
-                        </div>
-
-                        <!-- Bottom Command Pill -->
-                        <div class="relative z-10 flex items-center justify-between">
-                            <code class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-slate-100 font-mono text-[11px] border border-white/10">
-                                ${PLUGIN.cmdScript}
-                            </code>
-                            <button onclick="openDemoModal('${PLUGIN.id}')" title="Xem nhanh demo" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-xs flex items-center justify-center transition-all">
-                                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
-                            </button>
-                        </div>
+                    <!-- Ảnh bìa + nút Video hướng dẫn -->
+                    <div class="relative aspect-video bg-gradient-to-br ${PLUGIN.gradient} overflow-hidden">
+                        ${PLUGIN.cover
+                            ? `<img src="${PLUGIN.cover}" alt="${PLUGIN.title}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
+                            : `<svg viewBox="0 0 240 120" class="absolute inset-0 w-full h-full opacity-90">${PLUGIN.thumbSvg}</svg>`}
+                        <button onclick="openDemoModal('${PLUGIN.id}')" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full bg-black/70 hover:bg-white text-white hover:text-slate-950 backdrop-blur-md border border-white/20 text-xs font-bold shadow-lg transition-all active:scale-95">
+                            <span class="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center"><i data-lucide="play" class="w-3 h-3 fill-current"></i></span>
+                            ${PLUGIN.guideVideo ? 'Video hướng dẫn' : 'Xem demo'}
+                        </button>
                     </div>
 
                     <!-- Card Body -->
                     <div class="p-5 flex-1 flex flex-col">
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-2">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-2 flex items-center gap-2">
                             ${PLUGIN.title}
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950"><i data-lucide="crown" class="w-3 h-3 fill-slate-950"></i> ${PLUGIN.tier}</span>
                         </h3>
 
                         <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed mb-4 flex-1">
@@ -444,16 +445,25 @@
                             </span>
                         </div>
 
+                        ${PLUGIN.sampleChannel ? `
+                        <!-- Kênh mẫu -->
+                        <a href="${PLUGIN.sampleChannel.url}" target="_blank" rel="noopener" class="-mt-2 mb-4 flex items-center gap-2 px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-100 dark:border-red-900/50 text-xs hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors">
+                            <span class="w-6 h-6 rounded-md bg-red-600 text-white flex items-center justify-center flex-none"><i data-lucide="play" class="w-3 h-3 fill-current"></i></span>
+                            <span class="text-slate-500 dark:text-slate-400 font-medium">Kênh mẫu:</span>
+                            <span class="font-bold text-slate-900 dark:text-white truncate">${PLUGIN.sampleChannel.name}</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5 ml-auto text-slate-400 flex-none"></i>
+                        </a>` : ''}
+
                         <!-- Action Buttons -->
                         <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800/80">
                             <button onclick="openDetailModal('${PLUGIN.id}')" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-blue-600 dark:hover:bg-blue-500 text-white dark:text-slate-900 dark:hover:text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                 Xem chi tiết
                             </button>
-                            <button onclick="openDemoModal('${PLUGIN.id}')" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
-                                <i data-lucide="play-circle" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
-                                ${PLUGIN.guideVideo ? 'Video hướng dẫn' : 'Xem demo'}
-                            </button>
+                            <a href="${PLUGIN.download}" download onclick="showToast('Đang tải gói plugin ${PLUGIN.title}…')" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold shadow-xs shadow-amber-500/20 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                Nhận skill
+                            </a>
                         </div>
                     </div>
                 </article>
@@ -534,9 +544,11 @@
             };
 
             document.getElementById('detail-install-btn').onclick = () => {
-                copyCommand(`${PLUGIN.cmdScript} && ${PLUGIN.cmdVideo}`);
-                showToast(`Đã chuẩn bị gói cài đặt "${PLUGIN.title}" & sao chép lệnh khởi chạy!`);
+                const a = document.createElement('a'); a.href = PLUGIN.download; a.download = ''; document.body.append(a); a.click(); a.remove();
+                showToast(`Đang tải gói plugin "${PLUGIN.title}"…`);
             };
+            const sb = document.getElementById('detail-sample-box');
+            if (PLUGIN.sampleChannel) { sb.classList.remove('hidden'); const l = document.getElementById('detail-sample-link'); l.href = PLUGIN.sampleChannel.url; document.getElementById('detail-sample-name').textContent = PLUGIN.sampleChannel.name; } else sb.classList.add('hidden');
 
             document.getElementById('detail-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
