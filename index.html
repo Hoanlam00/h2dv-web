@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hoạt Hình Lịch Sử | Plugins / Skills - h2dv.site</title>
+    <title>Plugins / Skills - h2dv.site</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -102,7 +102,7 @@
         <div class="flex items-center justify-between mb-6">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Plugins / Skills</h1>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Hiển thị <strong class="text-slate-900 dark:text-white font-bold">1</strong> plugin</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Hiển thị <strong id="plugin-count" class="text-slate-900 dark:text-white font-bold">2</strong> plugin</p>
             </div>
         </div>
 
@@ -251,7 +251,7 @@
                     </div>
 
                     <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs border border-white/10 text-[11px] font-mono text-emerald-400 flex items-center gap-2">
-                        <span>1920x1080 • 60FPS</span>
+                        <span id="demo-spec">1920x1080 • 60FPS</span>
                         <span class="text-slate-500">|</span>
                         <span>-14.0 LUFS</span>
                     </div>
@@ -294,8 +294,8 @@
 
     <!-- JavaScript Logic & Single Plugin Data -->
     <script>
-        // Chỉ giữ lại duy nhất 1 plugin: Hoạt Hình Lịch Sử
-        const PLUGIN = {
+        // Danh sách plugin (thêm plugin mới: thêm 1 object vào PLUGINS)
+        const HOATHINHSU = {
             id: 'hoathinhsu',
             title: 'Hoạt Hình Lịch Sử',
             tier: 'VIP',
@@ -328,12 +328,88 @@
                 'Tài khoản tạo giọng đọc AI (ElevenLabs, Vbee hoặc FPT.AI).',
                 'Card đồ họa rời (tùy chọn, giúp tăng tốc render gấp 3 lần).'
             ],
-            techNote: 'Plugin tự động kiểm tra bản quyền nhạc nền và giới hạn thời gian tĩnh của bản đồ dưới 3 giây để đảm bảo tỷ lệ giữ chân người xem (Audience Retention) trên 65%.'
+            techNote: 'Plugin tự động kiểm tra bản quyền nhạc nền và giới hạn thời gian tĩnh của bản đồ dưới 3 giây để đảm bảo tỷ lệ giữ chân người xem (Audience Retention) trên 65%.',
+            demoSpec: '1920x1080 • 60FPS',
+            demoScenes: [
+                'Cảnh 1: Bản đồ chiến dịch Đại Việt tự động khoanh vùng & vẽ mũi tên tiến quân...',
+                'Cảnh 2: Nhân vật Chibi đầu hạt đậu xuất hiện giải thích chiến thuật cọc ngầm...',
+                'Cảnh 3: Hiệu ứng thủy triều rút, khói lửa chiến trường & SFX trống trận dồn dập...',
+                'Cảnh 4: Tổng kết chiến thắng lịch sử + Thẻ kêu gọi đăng ký kênh!'
+            ],
+            sceneLabels: ['1. Mở đầu', '2. Diễn biến', '3. Cao trào', '4. Kết & CTA'],
+            thumbSvg: `<circle cx="65" cy="65" r="24" fill="#fef3c7" stroke="#1e293b" stroke-width="3"/>
+                                <circle cx="58" cy="60" r="2.5" fill="#1e293b"/><circle cx="72" cy="60" r="2.5" fill="#1e293b"/>
+                                <path d="M58 72 Q65 77 72 72" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M45 48 L85 48 L75 34 L55 34 Z" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+                                <path d="M110 75 Q145 35 185 55" stroke="#fbbf24" stroke-width="3" stroke-dasharray="5,4" fill="none"/>
+                                <polygon points="188,56 178,49 180,61" fill="#fbbf24"/>
+                                <circle cx="185" cy="78" r="16" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                                <polygon points="185,69 187,75 194,75 188,79 190,85 185,81 180,85 182,79 176,75 183,75" fill="#fde047"/>`,
+            demoDraw: drawHistoryDemo
         };
+
+        const QUANSU = {
+            id: 'quansu',
+            title: 'Quân Sự Studio',
+            tier: 'VIP',
+            languages: ['Tiếng Việt', 'Tiếng Nhật', 'Tiếng Anh'],
+            style: 'Bản đồ vệ tinh + ảnh thật',
+            shortDesc: 'So sánh quân đội hai nước: ai thực sự mạnh hơn? Bản đồ vệ tinh tô hai nước hai màu, số liệu đặt cạnh quốc kỳ, cán cân tỉ số nghiêng về bên hơn, ảnh thật có giấy phép tự tải. Video 20–25 phút, mọi con số có nguồn.',
+            cmdScript: '/kich-ban-quansu',
+            cmdVideo: '/lam-video-quansu',
+            gradient: 'from-sky-700 via-slate-800 to-red-800',
+            accentColor: '#f2b84b',
+            videoSpecs: [
+                'Full HD 1080p (1920x1080) 30fps, dài 20–25 phút (có bản ngắn 12–15 phút); kịch bản tiếng Việt, tiếng Nhật hoặc tiếng Anh.',
+                'Bản đồ vệ tinh tối, hai nước tô hai màu, máy quay bay liền mạch; tàu, máy bay, tàu đổ bộ có ký hiệu chạy trên bản đồ theo lời đọc.',
+                'Số liệu hai bên trên một hàng giữa màn hình, có quốc kỳ; số đếm tăng, biểu đồ cột, dòng thời gian, icon trang bị.',
+                'Cán cân tỉ số: mỗi hạng mục có khối màu bay từ bên hơn về cân, cân nghiêng hẳn về bên đó; cân mini luôn cập nhật ở góc màn hình.',
+                'Tối thiểu 55 ảnh thật khác nhau mỗi tập, tự tải từ Wikimedia (chỉ ảnh có giấy phép dùng lại), mỗi ảnh chỉ dùng một lần, chữ trên ảnh có hộp nền.',
+                'Chữ hiện đúng lúc giọng đọc nói tới, phụ đề 2 dòng chuẩn dấu; nhạc nền tự tạo + hiệu ứng âm thanh, chuẩn âm lượng YouTube.'
+            ],
+            steps: [
+                { title: 'Gõ lệnh tạo kịch bản', desc: 'Nhập /kich-ban-quansu kèm chủ đề, ví dụ "Nhật Bản vs Triều Tiên" (để trống để Claude gợi ý). Chọn 1 trong 10 tiêu đề có chấm điểm, Claude mới nghiên cứu và viết kịch bản.' },
+                { title: 'Tạo voice từ file plugin xuất sẵn', desc: 'Dán file 02-HIENTHI (đã tách câu bằng |) vào công cụ giọng đọc, thêm từ trong mục từ điển phát âm, rồi bỏ voice vào thư mục voice của tập.' },
+                { title: 'Gõ lệnh dựng video', desc: 'Chạy /lam-video-quansu: Claude tự tải ảnh, dựng hình, tự kiểm tra lỗi và gửi đoạn kiểm tra 1080p để bạn duyệt. Duyệt xong, bấm đúp file .bat để xuất video.' }
+            ],
+            deliverables: [
+                'Kịch bản 20–25 phút + file voice tách câu bằng | (dùng luôn cho phụ đề) + bản trơn + từ điển phát âm.',
+                'Bảng số liệu có nguồn (tỉ số tính bằng công cụ), kế hoạch hình, danh sách ảnh.',
+                'Video MP4 1080p 30fps đã trộn giọng đọc, nhạc và hiệu ứng âm thanh.',
+                'Thumbnail, 10 tiêu đề, mô tả có mục lục và nguồn, tag, bình luận ghim ghi nguồn ảnh.'
+            ],
+            requirements: [
+                'Tài khoản Claude trả phí và ứng dụng Claude trên máy tính.',
+                'Kết nối một thư mục trên máy với Claude để nhận kịch bản, ảnh, voice và video.',
+                'Máy Windows có card đồ hoạ (khuyên dùng): bấm đúp 1 file .bat, video 20 phút thường dựng xong trong khoảng 15 phút. Không có card thì dựng trên cloud, chậm hơn nhiều.',
+                'Công cụ tạo voice cho ngôn ngữ bạn làm (Việt, Nhật hoặc Anh).'
+            ],
+            techNote: 'Ảnh thật tải tự động, không cần ảnh AI; ảnh AI chỉ dùng cho vài cảnh minh hoạ chung không có ảnh tự do (plugin viết sẵn prompt). Trước khi giao, plugin tự kiểm tra chữ hiện quá nhanh, hình nhấp nháy, ảnh bị dùng lại, bản đồ thiếu một nước.',
+            demoSpec: '1920x1080 • 30FPS',
+            demoScenes: [
+                'Cảnh 1: Bản đồ vệ tinh tô hai nước hai màu, ký hiệu tàu chạy theo lời đọc...',
+                'Cảnh 2: Số liệu hai bên trên một hàng, có quốc kỳ: 790 tàu vs 140 tàu...',
+                'Cảnh 3: Khối màu bay về cán cân, cân nghiêng về bên hơn...',
+                'Cảnh 4: Tỉ số chung cuộc + Thẻ kêu gọi đăng ký kênh!'
+            ],
+            sceneLabels: ['1. Bản đồ', '2. Số liệu', '3. Cán cân', '4. Kết & CTA'],
+            thumbSvg: `<path d="M38 40 Q52 26 70 34 Q78 48 66 58 Q72 70 58 80 Q44 74 46 60 Q34 54 38 40 Z" fill="#dc2626" fill-opacity=".85" stroke="#fca5a5" stroke-width="2"/>
+                                <path d="M150 20 Q168 18 166 34 Q156 52 146 66 Q130 86 112 92 Q104 86 118 76 Q134 62 142 44 Q140 28 150 20 Z" fill="#3b82f6" fill-opacity=".85" stroke="#93c5fd" stroke-width="2"/>
+                                <path d="M70 62 Q95 70 120 74" stroke="#fbbf24" stroke-width="3" stroke-dasharray="5,4" fill="none"/>
+                                <polygon points="124,75 114,69 115,80" fill="#fbbf24"/>
+                                <line x1="168" y1="104" x2="226" y2="90" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+                                <polygon points="197,97 191,108 203,108" fill="#e2e8f0"/>
+                                <rect x="168" y="94" width="14" height="7" fill="#dc2626"/><rect x="211" y="83" width="14" height="7" fill="#3b82f6"/>`,
+            demoDraw: drawQuansuDemo
+        };
+
+        const PLUGINS = [HOATHINHSU, QUANSU];
+        let PLUGIN = PLUGINS[0];
+        function pickPlugin(id) { if (id) PLUGIN = PLUGINS.find(p => p.id === id) || PLUGIN; }
 
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
-            renderSinglePluginCard();
+            renderPluginCards();
             setupEventListeners();
             lucide.createIcons();
         });
@@ -361,23 +437,17 @@
             });
         }
 
-        function renderSinglePluginCard() {
+        function renderPluginCards() {
             const grid = document.getElementById('plugins-grid');
-            grid.innerHTML = `
+            document.getElementById('plugin-count').textContent = PLUGINS.length;
+            grid.innerHTML = PLUGINS.map(PLUGIN => `
                 <article class="group bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-200/60 dark:hover:shadow-black/40 hover:-translate-y-1 transition-all duration-300 flex flex-col">
                     
                     <!-- Thumbnail Visual -->
                     <div class="relative h-44 bg-gradient-to-br ${PLUGIN.gradient} p-4 flex flex-col justify-between overflow-hidden">
                         <div class="absolute inset-0 pointer-events-none group-hover:scale-105 transition-transform duration-500">
                             <svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                                <circle cx="65" cy="65" r="24" fill="#fef3c7" stroke="#1e293b" stroke-width="3"/>
-                                <circle cx="58" cy="60" r="2.5" fill="#1e293b"/><circle cx="72" cy="60" r="2.5" fill="#1e293b"/>
-                                <path d="M58 72 Q65 77 72 72" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                                <path d="M45 48 L85 48 L75 34 L55 34 Z" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
-                                <path d="M110 75 Q145 35 185 55" stroke="#fbbf24" stroke-width="3" stroke-dasharray="5,4" fill="none"/>
-                                <polygon points="188,56 178,49 180,61" fill="#fbbf24"/>
-                                <circle cx="185" cy="78" r="16" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
-                                <polygon points="185,69 187,75 194,75 188,79 190,85 185,81 180,85 182,79 176,75 183,75" fill="#fde047"/>
+                                ${PLUGIN.thumbSvg}
                             </svg>
                         </div>
 
@@ -396,7 +466,7 @@
                             <code class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-slate-100 font-mono text-[11px] border border-white/10">
                                 ${PLUGIN.cmdScript}
                             </code>
-                            <button onclick="openDemoModal()" title="Xem nhanh demo" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-xs flex items-center justify-center transition-all">
+                            <button onclick="openDemoModal('${PLUGIN.id}')" title="Xem nhanh demo" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-xs flex items-center justify-center transition-all">
                                 <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
                             </button>
                         </div>
@@ -416,7 +486,7 @@
                         <div class="flex flex-wrap items-center gap-1.5 mb-5">
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 text-xs font-medium">
                                 <i data-lucide="globe" class="w-3 h-3 text-slate-400"></i>
-                                Tiếng Việt
+                                ${PLUGIN.languages.join(' • ')}
                             </span>
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-medium">
                                 <i data-lucide="layers" class="w-3 h-3"></i>
@@ -426,24 +496,26 @@
 
                         <!-- Action Buttons -->
                         <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                            <button onclick="openDetailModal()" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-blue-600 dark:hover:bg-blue-500 text-white dark:text-slate-900 dark:hover:text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <button onclick="openDetailModal('${PLUGIN.id}')" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-blue-600 dark:hover:bg-blue-500 text-white dark:text-slate-900 dark:hover:text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                 Xem chi tiết
                             </button>
-                            <button onclick="openDemoModal()" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <button onclick="openDemoModal('${PLUGIN.id}')" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <i data-lucide="play-circle" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
                                 Xem demo
                             </button>
                         </div>
                     </div>
                 </article>
-            `;
+            `).join('');
         }
 
         // =====================================================================
         // MODAL CHI TIẾT PLUGIN ("Xem chi tiết")
         // =====================================================================
-        function openDetailModal() {
+        function openDetailModal(id) {
+            pickPlugin(id);
+            document.getElementById('detail-header-banner').className = `relative p-6 sm:p-8 text-white bg-gradient-to-r ${PLUGIN.gradient}`;
             document.getElementById('detail-badge').textContent = `Gói ${PLUGIN.tier}`;
             document.getElementById('detail-style-tag').textContent = PLUGIN.style;
             document.getElementById('detail-lang-tag').textContent = PLUGIN.languages.join(' • ');
@@ -535,14 +607,10 @@
         let demoIsPlaying = true;
         const DEMO_DURATION = 12000;
 
-        const HISTORY_SCENES = [
-            'Cảnh 1: Bản đồ chiến dịch Đại Việt tự động khoanh vùng & vẽ mũi tên tiến quân...',
-            'Cảnh 2: Nhân vật Chibi đầu hạt đậu xuất hiện giải thích chiến thuật cọc ngầm...',
-            'Cảnh 3: Hiệu ứng thủy triều rút, khói lửa chiến trường & SFX trống trận dồn dập...',
-            'Cảnh 4: Tổng kết chiến thắng lịch sử + Thẻ kêu gọi đăng ký kênh!'
-        ];
-
-        function openDemoModal() {
+        function openDemoModal(id) {
+            pickPlugin(id);
+            document.getElementById('demo-spec').textContent = PLUGIN.demoSpec;
+            document.querySelectorAll('.demo-scene-btn').forEach((btn, idx) => { btn.textContent = PLUGIN.sceneLabels[idx]; });
             document.getElementById('demo-modal-title').textContent = `Demo: ${PLUGIN.title} (${PLUGIN.style})`;
 
             document.getElementById('demo-open-detail-btn').onclick = () => {
@@ -605,45 +673,7 @@
             }
         }
 
-        function renderDemoFrame(now, forceSingle = false) {
-            if (demoIsPlaying) {
-                demoElapsed = (now - demoStartTime) % DEMO_DURATION;
-            }
-
-            const progress = demoElapsed / DEMO_DURATION;
-            const sceneIndex = Math.min(3, Math.floor(progress * 4));
-
-            document.getElementById('demo-progress-bar').style.width = `${progress * 100}%`;
-            const sec = Math.floor(demoElapsed / 1000);
-            document.getElementById('demo-timer').textContent = `00:${sec.toString().padStart(2, '0')} / 00:12`;
-            document.getElementById('demo-scene-indicator').textContent = `Cảnh ${sceneIndex + 1} / 4`;
-            document.getElementById('demo-subtitle-box').textContent = HISTORY_SCENES[sceneIndex];
-
-            document.querySelectorAll('.demo-scene-btn').forEach((btn, idx) => {
-                if (idx === sceneIndex) {
-                    btn.className = 'demo-scene-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white';
-                } else {
-                    btn.className = 'demo-scene-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
-                }
-            });
-
-            const canvas = document.getElementById('demo-canvas');
-            const rect = canvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
-                canvas.width = Math.floor(rect.width * dpr);
-                canvas.height = Math.floor(rect.height * dpr);
-            }
-
-            const ctx = canvas.getContext('2d');
-            ctx.save();
-            ctx.scale(dpr, dpr);
-
-            const w = rect.width;
-            const h = rect.height;
-            const t = demoElapsed / 1000;
-
-            ctx.clearRect(0, 0, w, h);
+        function drawHistoryDemo(ctx, w, h, t) {
             const grad = ctx.createLinearGradient(0, 0, w, h);
             grad.addColorStop(0, '#451a03');
             grad.addColorStop(1, '#1c1917');
@@ -687,6 +717,113 @@
             ctx.fill();
             ctx.strokeStyle = '#fde047';
             ctx.stroke();
+
+        }
+
+        function drawQuansuDemo(ctx, w, h, t) {
+            const sc = Math.min(3, Math.floor(t / 3)), lt = t - sc * 3;
+            const ease = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+            const u = Math.min(w / 640, h / 360);
+            // nen ban do ve tinh toi
+            const g = ctx.createRadialGradient(w * 0.4, h * 0.3, 10, w * 0.5, h * 0.5, w * 0.8);
+            g.addColorStop(0, '#16325c'); g.addColorStop(1, '#071224');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            const land = (pts, fill, stroke) => {
+                ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)); ctx.closePath();
+                ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke();
+            };
+            const dim = sc === 0 ? 1 : 0.55;
+            ctx.globalAlpha = dim;
+            land([[0.2, 0.2], [0.3, 0.16], [0.36, 0.26], [0.33, 0.4], [0.3, 0.5], [0.24, 0.47], [0.22, 0.36]], 'rgba(220,38,38,.75)', '#fca5a5');
+            land([[0.22, 0.5], [0.3, 0.52], [0.31, 0.68], [0.26, 0.72], [0.23, 0.6]], 'rgba(100,116,139,.6)', '#94a3b8');
+            land([[0.74, 0.1], [0.8, 0.12], [0.79, 0.26], [0.72, 0.42], [0.62, 0.6], [0.5, 0.72], [0.46, 0.68], [0.58, 0.54], [0.68, 0.38], [0.72, 0.24]], 'rgba(59,130,246,.75)', '#93c5fd');
+            ctx.globalAlpha = 1;
+            const txt = (s, x, y, size, color, align = 'center', weight = 800) => { ctx.font = `${weight} ${size * u}px Inter, sans-serif`; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(s, x, y); };
+            const flag = (x, y, kind) => {
+                const fw = 26 * u, fh = 17 * u; ctx.save(); ctx.translate(x, y);
+                if (kind === 'jp') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, fw, fh); ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(fw / 2, fh / 2, fh * 0.3, 0, 7); ctx.fill(); }
+                else { ctx.fillStyle = '#1d4ed8'; ctx.fillRect(0, 0, fw, fh); ctx.fillStyle = '#fff'; ctx.fillRect(0, fh * 0.2, fw, fh * 0.6); ctx.fillStyle = '#dc2626'; ctx.fillRect(0, fh * 0.26, fw, fh * 0.48); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(fw * 0.36, fh / 2, fh * 0.2, 0, 7); ctx.fill(); }
+                ctx.restore();
+            };
+            if (sc === 0) {
+                // ky hieu tau chay theo duong dut
+                const p0 = [0.34, 0.36], p1 = [0.6, 0.5], k = ease(lt / 2.4);
+                ctx.setLineDash([8 * u, 7 * u]); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3 * u;
+                ctx.beginPath(); ctx.moveTo(p0[0] * w, p0[1] * h); ctx.lineTo((p0[0] + (p1[0] - p0[0]) * k) * w, (p0[1] + (p1[1] - p0[1]) * k) * h); ctx.stroke(); ctx.setLineDash([]);
+                const sx = (p0[0] + (p1[0] - p0[0]) * k) * w, sy = (p0[1] + (p1[1] - p0[1]) * k) * h;
+                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(sx - 14 * u, sy - 3 * u); ctx.lineTo(sx + 16 * u, sy - 3 * u); ctx.lineTo(sx + 10 * u, sy + 5 * u); ctx.lineTo(sx - 10 * u, sy + 5 * u); ctx.closePath(); ctx.fill();
+                ctx.fillRect(sx - 3 * u, sy - 10 * u, 6 * u, 7 * u);
+                txt('Triều Tiên', 0.28 * w, 0.12 * h, 15, '#fecaca'); txt('Nhật Bản', 0.8 * w, 0.08 * h, 15, '#bfdbfe');
+            } else if (sc === 1) {
+                const k = ease(lt / 1.2);
+                ctx.fillStyle = 'rgba(8,15,30,.82)'; ctx.beginPath(); ctx.roundRect(w * 0.12, h * 0.24, w * 0.76, h * 0.34, 14 * u); ctx.fill();
+                txt('Số tàu', w * 0.5, h * 0.32, 15, '#cbd5e1', 'center', 700);
+                flag(w * 0.2, h * 0.36, 'kp'); txt('Triều Tiên', w * 0.2 + 32 * u, h * 0.36 + 13 * u, 13, '#fff', 'left', 700);
+                flag(w * 0.62, h * 0.36, 'jp'); txt('Nhật Bản', w * 0.62 + 32 * u, h * 0.36 + 13 * u, 13, '#fff', 'left', 700);
+                txt(String(Math.round(790 * k)), w * 0.27, h * 0.52, 44, '#fff'); txt(String(Math.round(140 * k)), w * 0.71, h * 0.52, 44, '#fff');
+                if (lt > 1.3) txt('> 5 lần', w * 0.5, h * 0.5, 26, '#f2b84b');
+            } else if (sc === 2) {
+                const tilt = 0.16 * ease((lt - 0.9) / 0.8), cx = w * 0.5, cy = h * 0.58, L = w * 0.28;
+                ctx.save(); ctx.translate(cx, cy); ctx.rotate(-tilt);
+                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 5 * u; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(L, 0); ctx.stroke();
+                for (let i = 0; i < 4; i++) { ctx.fillStyle = '#3b82f6'; ctx.fillRect(L - 70 * u + (i % 2) * 34 * u, -16 * u - Math.floor(i / 2) * 14 * u, 30 * u, 11 * u); }
+                ctx.fillStyle = '#dc2626'; ctx.fillRect(-L + 10 * u, -16 * u, 30 * u, 11 * u);
+                ctx.restore();
+                ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(cx, cy + 4 * u); ctx.lineTo(cx - 16 * u, cy + 30 * u); ctx.lineTo(cx + 16 * u, cy + 30 * u); ctx.closePath(); ctx.fill();
+                // khoi mau bay ve can
+                const f = ease(lt / 0.9); if (lt < 1.0) { ctx.fillStyle = '#3b82f6'; ctx.fillRect(w * (0.75 - 0.0 * f), h * (0.25 + 0.2 * f), 30 * u, 11 * u); }
+                flag(cx - L - 12 * u, cy + 30 * u, 'kp'); flag(cx + L - 12 * u, cy + 30 * u, 'jp');
+                txt('1', w * 0.2, h * 0.2, 40, '#fff'); txt(lt > 1 ? '4' : '3', w * 0.8, h * 0.2, 40, '#f2b84b');
+            } else {
+                ctx.fillStyle = 'rgba(8,15,30,.7)'; ctx.fillRect(0, 0, w, h);
+                txt('Chỉ tính lực lượng vượt được biển', w * 0.5, h * 0.3, 17, '#cbd5e1', 'center', 700);
+                txt('4 – 1', w * 0.5, h * 0.48, 64 * (0.8 + 0.2 * ease(lt / 0.5)), '#f2b84b');
+                const by = h * 0.6, bw = 150 * u, bh = 36 * u, a = ease((lt - 0.6) / 0.4);
+                ctx.globalAlpha = a; ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.roundRect(w * 0.5 - bw / 2, by, bw, bh, 10 * u); ctx.fill();
+                txt('ĐĂNG KÝ', w * 0.5, by + bh * 0.68, 17, '#fff'); ctx.globalAlpha = 1;
+            }
+        }
+
+        function renderDemoFrame(now, forceSingle = false) {
+            if (demoIsPlaying) {
+                demoElapsed = (now - demoStartTime) % DEMO_DURATION;
+            }
+
+            const progress = demoElapsed / DEMO_DURATION;
+            const sceneIndex = Math.min(3, Math.floor(progress * 4));
+
+            document.getElementById('demo-progress-bar').style.width = `${progress * 100}%`;
+            const sec = Math.floor(demoElapsed / 1000);
+            document.getElementById('demo-timer').textContent = `00:${sec.toString().padStart(2, '0')} / 00:12`;
+            document.getElementById('demo-scene-indicator').textContent = `Cảnh ${sceneIndex + 1} / 4`;
+            document.getElementById('demo-subtitle-box').textContent = PLUGIN.demoScenes[sceneIndex];
+
+            document.querySelectorAll('.demo-scene-btn').forEach((btn, idx) => {
+                if (idx === sceneIndex) {
+                    btn.className = 'demo-scene-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white';
+                } else {
+                    btn.className = 'demo-scene-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+                }
+            });
+
+            const canvas = document.getElementById('demo-canvas');
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+                canvas.width = Math.floor(rect.width * dpr);
+                canvas.height = Math.floor(rect.height * dpr);
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const t = demoElapsed / 1000;
+
+            ctx.clearRect(0, 0, w, h);
+            PLUGIN.demoDraw(ctx, w, h, t);
 
             ctx.restore();
 
