@@ -97,18 +97,18 @@
         </div>
     </header>
 
-    <!-- Main Content: Chỉ mục Plugins / Skills với 1 thẻ Hoạt Hình Lịch Sử -->
+    <!-- Main Content: Plugins / Skills -->
     <main id="plugins-section" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div class="flex items-center justify-between mb-6">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Plugins / Skills</h1>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Hiển thị <strong id="plugin-count" class="text-slate-900 dark:text-white font-bold">2</strong> plugin</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Hiển thị <strong id="plugin-count" class="text-slate-900 dark:text-white font-bold">1</strong> plugin</p>
             </div>
         </div>
 
         <!-- Plugins Grid -->
         <div id="plugins-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Card Hoạt Hình Lịch Sử rendered dynamically by JavaScript -->
+            <!-- Các thẻ plugin được tạo bằng JavaScript -->
         </div>
     </main>
 
@@ -122,18 +122,18 @@
             <div class="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-8">
                 
                 <!-- Top Banner & Close Button -->
-                <div id="detail-header-banner" class="relative p-6 sm:p-8 text-white bg-gradient-to-r from-amber-600 via-red-700 to-stone-900">
+                <div id="detail-header-banner" class="relative p-6 sm:p-8 text-white bg-gradient-to-r from-sky-700 via-slate-800 to-red-800">
                     <button onclick="closeDetailModal()" aria-label="Đóng" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center transition-colors">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
 
                     <div class="flex flex-wrap items-center gap-2 mb-3">
                         <span id="detail-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-white/20 backdrop-blur-xs">VIP</span>
-                        <span id="detail-style-tag" class="px-2.5 py-1 rounded-full text-xs font-medium bg-black/25">2D + ảnh AI</span>
+                        <span id="detail-style-tag" class="px-2.5 py-1 rounded-full text-xs font-medium bg-black/25">Bản đồ vệ tinh + ảnh thật</span>
                         <span id="detail-lang-tag" class="px-2.5 py-1 rounded-full text-xs font-medium bg-black/25">Tiếng Việt</span>
                     </div>
 
-                    <h2 id="detail-modal-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Hoạt Hình Lịch Sử</h2>
+                    <h2 id="detail-modal-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Quân Sự Studio</h2>
                     <p id="detail-modal-subtitle" class="text-sm sm:text-base text-white/85 max-w-2xl leading-relaxed"></p>
                 </div>
 
@@ -233,7 +233,7 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
                             Preview 1080p
                         </span>
-                        <h3 id="demo-modal-title" class="font-bold text-base sm:text-lg truncate">Demo: Hoạt Hình Lịch Sử</h3>
+                        <h3 id="demo-modal-title" class="font-bold text-base sm:text-lg truncate">Video hướng dẫn: Quân Sự Studio</h3>
                     </div>
                     <button onclick="closeDemoModal()" class="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
                         <i data-lucide="x" class="w-5 h-5"></i>
@@ -252,7 +252,7 @@
                     </div>
 
                     <div data-canvas-ui class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs border border-white/10 text-[11px] font-mono text-emerald-400 flex items-center gap-2">
-                        <span id="demo-spec">1920x1080 • 60FPS</span>
+                        <span id="demo-spec">1920x1080 • 30FPS</span>
                         <span class="text-slate-500">|</span>
                         <span>-14.0 LUFS</span>
                     </div>
@@ -296,59 +296,6 @@
     <!-- JavaScript Logic & Single Plugin Data -->
     <script>
         // Danh sách plugin (thêm plugin mới: thêm 1 object vào PLUGINS)
-        const HOATHINHSU = {
-            id: 'hoathinhsu',
-            title: 'Hoạt Hình Lịch Sử',
-            tier: 'VIP',
-            languages: ['Tiếng Việt'],
-            style: '2D + ảnh AI',
-            shortDesc: 'Nhân vật chibi đầu hạt đậu biểu cảm, bản đồ sống động theo chiến dịch, quả cầu quốc gia (Countryballs) kết hợp nhạc nền & SFX chiến trường hào hùng.',
-            cmdScript: '/kich-ban-hoathinhsu',
-            cmdVideo: '/lam-video-hoathinhsu',
-            gradient: 'from-amber-600 via-red-700 to-stone-900',
-            accentColor: '#f59e0b',
-            videoSpecs: [
-                'Độ phân giải Full HD 1080p (1920x1080) 60fps mượt mà, tỷ lệ chuẩn YouTube hoặc Shorts.',
-                'Nhân vật Chibi đầu hạt đậu tự động đổi biểu cảm (tức giận, bất ngờ, hào hứng) theo ngữ điệu lời thoại.',
-                'Bản đồ chiến thuật tự động zoom, vẽ mũi tên tiến quân, ranh giới lãnh thổ và hiệu ứng khói lửa.',
-                'Hệ thống âm thanh 3 lớp: Voice chính + Nhạc nền sử thi + SFX tiếng trống trận, gươm giáo, cân bằng chuẩn -14 LUFS.'
-            ],
-            steps: [
-                { title: 'Gõ lệnh tạo kịch bản', desc: 'Nhập /kich-ban-hoathinhsu "Trận Bạch Đằng 938" để AI chia hồi, viết lời dẫn hài hước nhưng chuẩn xác lịch sử.' },
-                { title: 'Tạo voice đọc truyền cảm', desc: 'Dùng file script_voice.txt xuất ra để tạo giọng đọc nam trầm hoặc trẻ trung, lưu thành voice.mp3.' },
-                { title: 'Gõ lệnh dựng phim tự động', desc: 'Chạy /lam-video-hoathinhsu để hệ thống sinh ảnh AI bối cảnh, ghép nhân vật chibi và xuất video hoàn chỉnh.' }
-            ],
-            deliverables: [
-                'Kịch bản phân cảnh chi tiết + file text tối ưu ngắt nghỉ cho TTS.',
-                'Video thành phẩm MP4 1080p đã trộn sẵn nhạc nền & hiệu ứng âm thanh.',
-                'Bộ SEO YouTube: 10 tiêu đề giật tít, mô tả chuẩn từ khóa, bộ tag & prompt vẽ Thumbnail.'
-            ],
-            requirements: [
-                'Tài khoản Claude Pro hoặc Max (bật chế độ Cowork).',
-                'Thư mục dự án trống trên máy tính (Windows/macOS).',
-                'Tài khoản tạo giọng đọc AI (ElevenLabs, Vbee hoặc FPT.AI).',
-                'Card đồ họa rời (tùy chọn, giúp tăng tốc render gấp 3 lần).'
-            ],
-            techNote: 'Plugin tự động kiểm tra bản quyền nhạc nền và giới hạn thời gian tĩnh của bản đồ dưới 3 giây để đảm bảo tỷ lệ giữ chân người xem (Audience Retention) trên 65%.',
-            demoSpec: '1920x1080 • 60FPS',
-            demoScenes: [
-                'Cảnh 1: Bản đồ chiến dịch Đại Việt tự động khoanh vùng & vẽ mũi tên tiến quân...',
-                'Cảnh 2: Nhân vật Chibi đầu hạt đậu xuất hiện giải thích chiến thuật cọc ngầm...',
-                'Cảnh 3: Hiệu ứng thủy triều rút, khói lửa chiến trường & SFX trống trận dồn dập...',
-                'Cảnh 4: Tổng kết chiến thắng lịch sử + Thẻ kêu gọi đăng ký kênh!'
-            ],
-            sceneLabels: ['1. Mở đầu', '2. Diễn biến', '3. Cao trào', '4. Kết & CTA'],
-            thumbSvg: `<circle cx="65" cy="65" r="24" fill="#fef3c7" stroke="#1e293b" stroke-width="3"/>
-                                <circle cx="58" cy="60" r="2.5" fill="#1e293b"/><circle cx="72" cy="60" r="2.5" fill="#1e293b"/>
-                                <path d="M58 72 Q65 77 72 72" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                                <path d="M45 48 L85 48 L75 34 L55 34 Z" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
-                                <path d="M110 75 Q145 35 185 55" stroke="#fbbf24" stroke-width="3" stroke-dasharray="5,4" fill="none"/>
-                                <polygon points="188,56 178,49 180,61" fill="#fbbf24"/>
-                                <circle cx="185" cy="78" r="16" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
-                                <polygon points="185,69 187,75 194,75 188,79 190,85 185,81 180,85 182,79 176,75 183,75" fill="#fde047"/>`,
-            demoDraw: drawHistoryDemo
-        };
-
         const QUANSU = {
             id: 'quansu',
             title: 'Quân Sự Studio',
@@ -406,7 +353,7 @@
             guidePoster: 'videos/huong-dan-quan-su-studio.jpg'
         };
 
-        const PLUGINS = [HOATHINHSU, QUANSU];
+        const PLUGINS = [QUANSU];
         let PLUGIN = PLUGINS[0];
         function pickPlugin(id) { if (id) PLUGIN = PLUGINS.find(p => p.id === id) || PLUGIN; }
 
@@ -602,7 +549,7 @@
         }
 
         // =====================================================================
-        // TRÌNH PHÁT DEMO HOẠT HÌNH LỊCH SỬ
+        // TRÌNH PHÁT DEMO / VIDEO HƯỚNG DẪN
         // =====================================================================
         let demoAnimId = null;
         let demoStartTime = 0;
@@ -690,53 +637,6 @@
             if (!demoIsPlaying) {
                 renderDemoFrame(performance.now(), true);
             }
-        }
-
-        function drawHistoryDemo(ctx, w, h, t) {
-            const grad = ctx.createLinearGradient(0, 0, w, h);
-            grad.addColorStop(0, '#451a03');
-            grad.addColorStop(1, '#1c1917');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, w, h);
-
-            // Map tactical arrow
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([8, 6]);
-            ctx.beginPath();
-            ctx.moveTo(w * 0.25, h * 0.6);
-            ctx.quadraticCurveTo(w * 0.5, h * 0.25, w * 0.72, h * 0.48);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Chibi Bean Character
-            const bx = w * 0.3 + Math.sin(t * 4) * 5;
-            const by = h * 0.52 + Math.abs(Math.sin(t * 6)) * -8;
-            ctx.fillStyle = '#fef3c7';
-            ctx.beginPath();
-            ctx.arc(bx, by, 32, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#1e293b';
-            ctx.stroke();
-
-            // Eyes
-            ctx.fillStyle = '#1e293b';
-            ctx.beginPath();
-            ctx.arc(bx - 10, by - 4, 3.5, 0, Math.PI * 2);
-            ctx.arc(bx + 10, by - 4, 3.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Countryball
-            const cx = w * 0.72;
-            const cy = h * 0.5;
-            ctx.fillStyle = '#dc2626';
-            ctx.beginPath();
-            ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#fde047';
-            ctx.stroke();
-
         }
 
         function drawQuansuDemo(ctx, w, h, t) {
