@@ -317,6 +317,7 @@
             tier: 'VIP',
             languages: ['Tiếng Việt', 'Tiếng Nhật', 'Tiếng Anh'],
             style: 'Bản đồ vệ tinh + ảnh thật',
+            duration: '20–25 phút',
             shortDesc: 'So sánh quân đội hai nước: ai thực sự mạnh hơn? Bản đồ vệ tinh tô hai nước hai màu, số liệu đặt cạnh quốc kỳ, cán cân tỉ số nghiêng về bên hơn, ảnh thật có giấy phép tự tải. Video 20–25 phút, mọi con số có nguồn.',
             cmdScript: '/kich-ban-quansu',
             cmdVideo: '/lam-video-quansu',
@@ -424,9 +425,10 @@
 
                     <!-- Card Body -->
                     <div class="p-5 flex-1 flex flex-col">
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-2 flex items-center gap-2">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                             ${PLUGIN.title}
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950"><i data-lucide="crown" class="w-3 h-3 fill-slate-950"></i> ${PLUGIN.tier}</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 text-[11px] font-medium"><i data-lucide="globe" class="w-3 h-3 text-slate-400"></i> ${PLUGIN.languages.map(l => l.replace('Tiếng ', '')).join(' • ')}</span>
                         </h3>
 
                         <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed mb-4 flex-1">
@@ -435,14 +437,11 @@
 
                         <!-- Metadata Tags -->
                         <div class="flex flex-wrap items-center gap-1.5 mb-5">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 text-xs font-medium">
-                                <i data-lucide="globe" class="w-3 h-3 text-slate-400"></i>
-                                ${PLUGIN.languages.join(' • ')}
-                            </span>
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-medium">
                                 <i data-lucide="layers" class="w-3 h-3"></i>
                                 ${PLUGIN.style}
                             </span>
+                            ${PLUGIN.duration ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium"><i data-lucide="clock" class="w-3 h-3"></i> ${PLUGIN.duration}</span>` : ''}
                         </div>
 
                         ${PLUGIN.sampleChannel ? `
