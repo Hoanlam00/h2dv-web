@@ -520,11 +520,19 @@
         const PAY = { bankBin: '970418', bankName: 'BIDV', account: '8834469979', holder: 'PHAN VAN HOAN', zalo: '0849840999' };
         const vnd = (n) => n === 0 ? 'Miễn phí' : n.toLocaleString('vi-VN') + 'đ';
         const isSoldOut = (p) => !!(p.slots && p.slots.total && p.slots.left <= 0);
-        function slotChip(p) {
+        // Thanh số suất: "4/10 đã mua ........ còn 6 suất"
+        function slotBar(p) {
             if (!p.slots || !p.slots.total) return '';
-            return isSoldOut(p)
-                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold"><i data-lucide="ban" class="w-3 h-3"></i> Đã bán hết ${p.slots.total}/${p.slots.total} suất</span>`
-                : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold"><i data-lucide="ticket" class="w-3 h-3"></i> Còn ${p.slots.left}/${p.slots.total} suất</span>`;
+            const t = p.slots.total, sold = Math.min(t, t - p.slots.left), out = isSoldOut(p), pct = Math.round(sold / t * 100);
+            return `<div class="mb-4">
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                    <span class="font-bold text-slate-900 dark:text-white">${sold}/${t} <span class="font-medium text-slate-500 dark:text-slate-400">đã mua</span></span>
+                    <span class="font-bold ${out ? 'text-red-500' : 'text-amber-500'}">${out ? 'Đã bán hết' : `còn ${p.slots.left} suất`}</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full ${out ? 'bg-red-500' : 'bg-amber-400'} transition-all duration-700" style="width:${pct}%"></div>
+                </div>
+            </div>`;
         }
         // Lấy số suất thật từ máy chủ
         async function syncStock() {
@@ -701,7 +709,6 @@
                                 <i data-lucide="layers" class="w-3 h-3"></i>
                                 ${PLUGIN.style}
                             </span>
-                            ${slotChip(PLUGIN)}
                             ${PLUGIN.duration ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium"><i data-lucide="clock" class="w-3 h-3"></i> ${PLUGIN.duration}</span>` : ''}
                         </div>
 
@@ -713,6 +720,8 @@
                             <span class="font-bold text-slate-900 dark:text-white truncate">${PLUGIN.sampleChannel.name}</span>
                             <i data-lucide="external-link" class="w-3.5 h-3.5 ml-auto text-slate-400 flex-none"></i>
                         </a>` : ''}
+
+                        ${slotBar(PLUGIN)}
 
                         <!-- Action Buttons -->
                         <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800/80">
