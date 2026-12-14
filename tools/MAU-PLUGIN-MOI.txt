@@ -1,0 +1,66 @@
+# ==================================================================
+#  FORM THÊM PLUGIN MỚI LÊN h2dv.site
+#  - Điền sau dấu ":" ; ô nào để trống, Claude tự điền theo nội dung plugin.
+#  - Dòng bắt đầu bằng "#" là ghi chú, không cần xoá.
+#  - Danh sách: mỗi dòng một mục, bắt đầu bằng "- ".
+#  - Gửi kèm 3 file: plugin .zip, ảnh bìa (16:9), video hướng dẫn .mp4 (nếu có).
+# ==================================================================
+
+[THÔNG TIN CHÍNH]
+Mã plugin:            # chữ thường không dấu, không cách, ví dụ: taichinh
+Tên plugin:           # ví dụ: Tài Chính Studio
+Gói:                  # VIP / PRO / FREE ...
+Ngôn ngữ:             # cách nhau bằng dấu phẩy, ví dụ: Tiếng Việt, Tiếng Anh
+Phong cách:           # thẻ xanh trên thẻ plugin, ví dụ: Doodle nền trắng + tư liệu thật
+Thời lượng video:     # thẻ xanh lá, ví dụ: 14–18 phút
+Mô tả ngắn:           # 2–3 câu hiện trên thẻ plugin
+Lệnh kịch bản:        # ví dụ: /kich-ban-taichinh
+Lệnh dựng video:      # ví dụ: /lam-video-taichinh
+
+[BÁN HÀNG]
+Giá (đồng):           # 0 = miễn phí, bấm Nhận skill là tải luôn
+Giới hạn suất:        # 0 = không giới hạn
+Đã bán sẵn:           # số suất coi như đã bán lúc mở bán (thường 0)
+Sở hữu:               # ví dụ: sở hữu mãi
+Cần có:               # 1 câu hiện trong khung mua, ví dụ: Cần tài khoản Claude trả phí...
+
+[KÊNH MẪU]  (bỏ trống nếu không có)
+Tên kênh mẫu:         # ví dụ: @tenkenh
+Link kênh mẫu:        # https://www.youtube.com/@...
+
+[FILE]  (tên file bạn gửi kèm)
+File plugin (.zip):
+Ảnh bìa:
+Video hướng dẫn:      # bỏ trống nếu chưa có
+Ảnh poster video:     # bỏ trống, Claude tự cắt 1 khung từ video
+
+[QUYỀN LỢI KHI MUA]  (hiện trong khung Nhận skill)
+-
+-
+-
+
+[ĐẶC ĐIỂM VIDEO]  (mục "Thông số video" trong Xem chi tiết, 4–6 dòng)
+-
+-
+-
+-
+
+[CÁC BƯỚC SỬ DỤNG]  (mỗi dòng: Tiêu đề | Mô tả)
+- Gõ lệnh tạo kịch bản |
+- Tạo voice |
+- Gõ lệnh dựng video |
+
+[BẠN NHẬN ĐƯỢC]
+-
+-
+-
+
+[YÊU CẦU]
+-
+-
+
+[GHI CHÚ KỸ THUẬT]
+Ghi chú:
+
+[GIAO DIỆN]  (bỏ trống để Claude tự chọn)
+Màu nền thẻ:          # ví dụ: from-emerald-700 via-slate-800 to-teal-800

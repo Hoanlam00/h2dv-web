@@ -251,7 +251,7 @@
                             <span class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                                 <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>
                             </span>
-                            Cách dùng (Quy trình 3 bước)
+                            Cách dùng (Quy trình <span id="detail-steps-count">3</span> bước)
                         </h3>
                         <div id="detail-steps" class="space-y-2.5"></div>
                     </div>
@@ -449,6 +449,7 @@
     <!-- JavaScript Logic & Single Plugin Data -->
     <script>
         // Danh sách plugin (thêm plugin mới: thêm 1 object vào PLUGINS)
+        // ==== PLUGIN: quansu ====
         const QUANSU = {
             id: 'quansu',
             title: 'Quân Sự Studio',
@@ -518,6 +519,9 @@
             guideVideo: 'videos/huong-dan-quan-su-studio.mp4',
             guidePoster: 'videos/huong-dan-quan-su-studio.jpg'
         };
+        // ==== HẾT PLUGIN: quansu ====
+
+        // ==== CÁC PLUGIN THÊM BẰNG FORM (tools/them_plugin.py) ====
 
         const PLUGINS = [QUANSU];
         let PLUGIN = PLUGINS[0];
@@ -810,10 +814,10 @@
                         ${PLUGIN.cover
                             ? `<img src="${PLUGIN.cover}" alt="${PLUGIN.title}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
                             : `<svg viewBox="0 0 240 120" class="absolute inset-0 w-full h-full opacity-90">${PLUGIN.thumbSvg}</svg>`}
-                        <button onclick="openDemoModal('${PLUGIN.id}')" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full bg-black/70 hover:bg-white text-white hover:text-slate-950 backdrop-blur-md border border-white/20 text-xs font-bold shadow-lg transition-all active:scale-95">
+                        ${(PLUGIN.guideVideo || PLUGIN.demoDraw) ? `<button onclick="openDemoModal('${PLUGIN.id}')" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full bg-black/70 hover:bg-white text-white hover:text-slate-950 backdrop-blur-md border border-white/20 text-xs font-bold shadow-lg transition-all active:scale-95">
                             <span class="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center"><i data-lucide="play" class="w-3 h-3 fill-current"></i></span>
                             ${PLUGIN.guideVideo ? 'Video hướng dẫn' : 'Xem demo'}
-                        </button>
+                        </button>` : ''}
                     </div>
 
                     <!-- Card Body -->
@@ -905,6 +909,7 @@
                 </li>
             `).join('');
 
+            document.getElementById('detail-steps-count').textContent = PLUGIN.steps.length;
             document.getElementById('detail-steps').innerHTML = PLUGIN.steps.map((step, index) => `
                 <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
                     <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${index + 1}</span>
@@ -931,6 +936,7 @@
 
             document.getElementById('detail-tech-note').textContent = PLUGIN.techNote;
 
+            document.getElementById('detail-demo-trigger').classList.toggle('hidden', !(PLUGIN.guideVideo || PLUGIN.demoDraw));
             document.getElementById('detail-demo-trigger').onclick = () => {
                 closeDetailModal();
                 openDemoModal();
@@ -961,8 +967,8 @@
 
         function openDemoModal(id) {
             pickPlugin(id);
-            document.getElementById('demo-spec').textContent = PLUGIN.demoSpec;
-            document.querySelectorAll('.demo-scene-btn').forEach((btn, idx) => { btn.textContent = PLUGIN.sceneLabels[idx]; });
+            document.getElementById('demo-spec').textContent = PLUGIN.demoSpec || '';
+            document.querySelectorAll('.demo-scene-btn').forEach((btn, idx) => { btn.textContent = (PLUGIN.sceneLabels || [])[idx] || ''; });
             document.getElementById('demo-modal-title').textContent = `Demo: ${PLUGIN.title} (${PLUGIN.style})`;
 
             document.getElementById('demo-open-detail-btn').onclick = () => {
