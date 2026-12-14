@@ -516,7 +516,7 @@
         // NHẬN SKILL: thông tin + giá -> mã QR VietQR -> lưu đơn (trên trình duyệt)
         // =====================================================================
         // Địa chỉ máy chủ bán hàng (Cloudflare Worker). Để trống = chế độ thủ công (QR tài khoản chính + xác nhận qua Zalo).
-        const SHOP_API = '';
+        const SHOP_API = 'https://h2dv-shop.hoanxd234.workers.dev';
         const PAY = { bankBin: '970418', bankName: 'BIDV', account: '8834469979', holder: 'PHAN VAN HOAN', zalo: '0849840999' };
         const vnd = (n) => n === 0 ? 'Miễn phí' : n.toLocaleString('vi-VN') + 'đ';
         const isSoldOut = (p) => !!(p.slots && p.slots.total && p.slots.left <= 0);
