@@ -160,7 +160,7 @@
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Đơn Hàng</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">Các skill bạn đã mua.</p>
         <div id="orders-list" class="space-y-3 mb-4"></div>
-        <p id="orders-note" class="hidden text-xs text-slate-500 dark:text-slate-400 mb-6">Danh sách này lưu trên trình duyệt của thiết bị bạn đang dùng. Đơn được xác nhận sau khi bạn gửi ảnh chuyển khoản qua Zalo 0849.840.999.</p>
+        <p id="orders-note" class="hidden text-xs text-slate-500 dark:text-slate-400 mb-6">Danh sách này lưu trên trình duyệt của thiết bị bạn đang dùng. Cần hỗ trợ về đơn hàng? Nhắn Zalo 0849.840.999.</p>
         <div id="orders-empty" class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-10 text-center">
             <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center mb-4"><i data-lucide="receipt-text" class="w-6 h-6"></i></div>
             <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1.5">Chưa có đơn hàng nào</h2>
@@ -318,11 +318,20 @@
                     <p class="text-sm text-slate-400 mb-4">Mở app ngân hàng, quét mã. Số tiền và nội dung đã điền sẵn.</p>
                     <div class="bg-white rounded-2xl p-3 mb-4 flex justify-center"><img id="buy-qr" alt="Mã QR chuyển khoản" class="w-full max-w-[300px] aspect-square object-contain"></div>
                     <div class="rounded-2xl border border-white/10 divide-y divide-white/10 text-sm mb-4" id="buy-rows"></div>
-                    <p class="text-sm text-slate-300 mb-4 leading-relaxed">Sau khi chuyển, gửi <b>ảnh chụp chuyển khoản</b> kèm mã đơn <b id="buy-code2" class="text-amber-400"></b> qua Zalo <b>0849.840.999</b> để nhận skill.</p>
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <p id="buy-auto" class="hidden text-sm text-slate-300 mb-4 leading-relaxed flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-full bg-amber-400 animate-pulse"></span> Đang chờ thanh toán… Trang tự mở link tải ngay khi nhận được tiền (thường dưới 1 phút). Giữ nguyên nội dung chuyển khoản <b id="buy-code3" class="text-amber-400"></b>.</p>
+                    <p id="buy-manual" class="text-sm text-slate-300 mb-4 leading-relaxed">Sau khi chuyển, gửi <b>ảnh chụp chuyển khoản</b> kèm mã đơn <b id="buy-code2" class="text-amber-400"></b> qua Zalo <b>0849.840.999</b> để nhận skill.</p>
+                    <div id="buy-manual-btns" class="grid grid-cols-2 gap-2.5">
                         <a href="https://zalo.me/0849840999" target="_blank" rel="noopener" class="py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i> Gửi Zalo</a>
                         <button onclick="buyDone()" class="py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-sm">Tôi đã chuyển khoản</button>
                     </div>
+                </div>
+                <!-- Bước 3: kết quả -->
+                <div id="buy-step-3" class="hidden text-center py-4">
+                    <div id="buy-res-icon" class="w-16 h-16 mx-auto rounded-full bg-emerald-500 text-white flex items-center justify-center mb-4"><i data-lucide="check" class="w-8 h-8"></i></div>
+                    <h3 id="buy-res-title" class="text-2xl font-extrabold mb-2">Thanh toán thành công</h3>
+                    <p id="buy-res-text" class="text-sm text-slate-300 mb-5"></p>
+                    <a id="buy-dl" href="#" class="hidden w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-base flex items-center justify-center gap-2"><i data-lucide="download" class="w-5 h-5"></i> Tải skill</a>
+                    <a id="buy-zalo" href="https://zalo.me/0849840999" target="_blank" rel="noopener" class="hidden w-full mt-2.5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i> Nhắn Zalo hỗ trợ</a>
                 </div>
             </div>
         </div>
@@ -506,11 +515,30 @@
         // =====================================================================
         // NHẬN SKILL: thông tin + giá -> mã QR VietQR -> lưu đơn (trên trình duyệt)
         // =====================================================================
+        // Địa chỉ máy chủ bán hàng (Cloudflare Worker). Để trống = chế độ thủ công (QR tài khoản chính + xác nhận qua Zalo).
+        const SHOP_API = '';
         const PAY = { bankBin: '970418', bankName: 'BIDV', account: '8834469979', holder: 'PHAN VAN HOAN', zalo: '0849840999' };
-        const vnd = (n) => n.toLocaleString('vi-VN') + 'đ';
-        let BUY = null;
+        const vnd = (n) => n === 0 ? 'Miễn phí' : n.toLocaleString('vi-VN') + 'đ';
+        const isSoldOut = (p) => !!(p.slots && p.slots.total && p.slots.left <= 0);
+        function slotChip(p) {
+            if (!p.slots || !p.slots.total) return '';
+            return isSoldOut(p)
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold"><i data-lucide="ban" class="w-3 h-3"></i> Đã bán hết ${p.slots.total}/${p.slots.total} suất</span>`
+                : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold"><i data-lucide="ticket" class="w-3 h-3"></i> Còn ${p.slots.left}/${p.slots.total} suất</span>`;
+        }
+        // Lấy số suất thật từ máy chủ
+        async function syncStock() {
+            if (!SHOP_API) return;
+            try {
+                const list = await (await fetch(SHOP_API + '/api/plugins')).json();
+                list.forEach(x => { const p = PLUGINS.find(q => q.id === x.id); if (p && x.max) { p.slots = { total: x.max, left: x.left }; p.price = x.price; } });
+                renderPluginCards(); lucide.createIcons();
+            } catch (e) {}
+        }
+        let BUY = null, POLL = null;
         function openBuyModal(id) {
             pickPlugin(id);
+            if (PLUGIN.price === 0) { freeDownload(); return; }
             const left = PLUGIN.slots ? PLUGIN.slots.left : null;
             document.getElementById('buy-title').textContent = `${PLUGIN.title} (${PLUGIN.languages.map(l => l.replace('Tiếng ', '')).join(' • ')})`;
             document.getElementById('buy-price').textContent = vnd(PLUGIN.price);
@@ -518,36 +546,90 @@
             document.getElementById('buy-perks').innerHTML = PLUGIN.perks.map(p => `<li>${p}</li>`).join('');
             document.getElementById('buy-need').textContent = PLUGIN.needNote;
             const go = document.getElementById('buy-go');
-            go.disabled = left === 0; go.textContent = left === 0 ? 'Đã hết suất' : `Mua ${vnd(PLUGIN.price)} · chuyển khoản`;
-            document.getElementById('buy-step-1').classList.remove('hidden'); document.getElementById('buy-step-2').classList.add('hidden');
+            go.disabled = isSoldOut(PLUGIN); go.textContent = isSoldOut(PLUGIN) ? 'Đã bán hết' : `Mua ${vnd(PLUGIN.price)} · chuyển khoản`;
+            showStep(1);
             document.getElementById('buy-modal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
             lucide.createIcons();
         }
-        function closeBuyModal() { document.getElementById('buy-modal').classList.add('hidden'); document.body.style.overflow = ''; }
-        function buyStep2() {
-            const code = PLUGIN.orderPrefix + ' ' + String(Math.floor(100000 + Math.random() * 900000));
-            BUY = { code, plugin: PLUGIN.title, amount: PLUGIN.price, time: new Date().toISOString() };
-            document.getElementById('buy-qr').src = `https://img.vietqr.io/image/${PAY.bankBin}-${PAY.account}-compact2.png?amount=${PLUGIN.price}&addInfo=${encodeURIComponent(code)}&accountName=${encodeURIComponent(PAY.holder)}`;
-            const row = (k, v, copy = true) => `<div class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="text-slate-400">${k}</span><span class="flex items-center gap-2 font-semibold text-right">${v}${copy ? `<button onclick="copyCommand('${String(v).replace(/[^0-9A-Za-z ]/g, '')}')" class="p-1 rounded-md hover:bg-white/10 text-slate-400" title="Sao chép"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ''}</span></div>`;
-            document.getElementById('buy-rows').innerHTML = row('Ngân hàng', PAY.bankName, false) + row('Số tài khoản', PAY.account) + row('Chủ tài khoản', PAY.holder, false) + row('Số tiền', String(PLUGIN.price)) + row('Nội dung', code);
-            document.getElementById('buy-code2').textContent = code;
-            document.getElementById('buy-step-1').classList.add('hidden'); document.getElementById('buy-step-2').classList.remove('hidden');
-            lucide.createIcons();
+        function showStep(n) { [1, 2, 3].forEach(i => document.getElementById('buy-step-' + i).classList.toggle('hidden', i !== n)); }
+        function closeBuyModal() { clearInterval(POLL); document.getElementById('buy-modal').classList.add('hidden'); document.body.style.overflow = ''; }
+        function freeDownload() {
+            if (!SHOP_API) { showToast('Chưa cấu hình máy chủ tải. Nhắn Zalo 0849.840.999.'); return; }
+            location.href = SHOP_API + '/dl/free/' + PLUGIN.id; showToast(`Đang tải "${PLUGIN.title}"…`);
+        }
+        function result(kind, text, download) {
+            const ok = kind === 'ok';
+            document.getElementById('buy-res-icon').className = 'w-16 h-16 mx-auto rounded-full text-white flex items-center justify-center mb-4 ' + (ok ? 'bg-emerald-500' : 'bg-red-500');
+            document.getElementById('buy-res-icon').innerHTML = `<i data-lucide="${ok ? 'check' : 'x'}" class="w-8 h-8"></i>`;
+            document.getElementById('buy-res-title').textContent = ok ? 'Thanh toán thành công' : (kind === 'soldout' ? 'Đã bán hết' : 'Chưa hoàn tất');
+            document.getElementById('buy-res-text').textContent = text;
+            const dl = document.getElementById('buy-dl'); dl.classList.toggle('hidden', !download); if (download) dl.href = download;
+            document.getElementById('buy-zalo').classList.toggle('hidden', ok);
+            showStep(3); lucide.createIcons();
+        }
+        const row = (k, v, copy = true) => `<div class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="text-slate-400">${k}</span><span class="flex items-center gap-2 font-semibold text-right">${v}${copy ? `<button onclick="copyCommand('${String(v).replace(/[^0-9A-Za-z ]/g, '')}')" class="p-1 rounded-md hover:bg-white/10 text-slate-400" title="Sao chép"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ''}</span></div>`;
+        function showQR(o) {
+            document.getElementById('buy-qr').src = o.qr;
+            document.getElementById('buy-rows').innerHTML = row('Ngân hàng', o.bank, false) + row('Số tài khoản', o.account) + row('Chủ tài khoản', o.holder, false) + row('Số tiền', String(o.amount)) + row('Nội dung', o.code);
+            document.getElementById('buy-code2').textContent = o.code; document.getElementById('buy-code3').textContent = o.code;
+            const auto = !!SHOP_API;
+            document.getElementById('buy-auto').classList.toggle('hidden', !auto);
+            document.getElementById('buy-manual').classList.toggle('hidden', auto);
+            document.getElementById('buy-manual-btns').classList.toggle('hidden', auto);
+            showStep(2); lucide.createIcons();
+        }
+        async function buyStep2() {
+            if (!SHOP_API) {   // chế độ thủ công
+                const code = PLUGIN.orderPrefix + ' ' + String(Math.floor(100000 + Math.random() * 900000));
+                BUY = { code, plugin: PLUGIN.title, amount: PLUGIN.price, time: new Date().toISOString() };
+                showQR({ code, amount: PLUGIN.price, bank: PAY.bankName, account: PAY.account, holder: PAY.holder,
+                    qr: `https://img.vietqr.io/image/${PAY.bankBin}-${PAY.account}-compact2.png?amount=${PLUGIN.price}&addInfo=${encodeURIComponent(code)}&accountName=${encodeURIComponent(PAY.holder)}` });
+                return;
+            }
+            const go = document.getElementById('buy-go'); go.disabled = true; go.textContent = 'Đang tạo đơn…';
+            try {
+                const r = await fetch(SHOP_API + '/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plugin: PLUGIN.id }) });
+                const o = await r.json();
+                if (!r.ok) { if (o.soldOut) { syncStock(); result('soldout', 'Skill này đã bán hết suất.'); } else result('err', o.error || 'Không tạo được đơn, vui lòng thử lại.'); return; }
+                BUY = { code: o.code, plugin: PLUGIN.title, amount: o.amount, time: new Date().toISOString(), status: 'Chờ thanh toán' };
+                saveOrder(BUY); showQR(o);
+                clearInterval(POLL); POLL = setInterval(() => checkOrder(o.code, true), 3000);
+            } catch (e) { result('err', 'Không kết nối được máy chủ. Vui lòng thử lại hoặc nhắn Zalo.'); }
+        }
+        const STATUS = { pending: 'Chờ thanh toán', expired: 'Hết hạn giữ suất', paid: 'Đã thanh toán', het_suat: 'Hết suất – liên hệ hoàn tiền', thieu_tien: 'Chuyển thiếu tiền – liên hệ Zalo' };
+        async function checkOrder(code, live) {
+            try {
+                const o = await (await fetch(SHOP_API + '/api/orders/' + encodeURIComponent(code))).json();
+                updateOrder(code, { status: STATUS[o.status] || o.status, download: o.download ? SHOP_API + o.download : null });
+                if (!live) return o;
+                if (o.status === 'paid') { clearInterval(POLL); syncStock(); result('ok', `Đơn ${code} đã được xác nhận. Bấm nút dưới để tải skill (link cũng lưu trong mục Đơn Hàng).`, SHOP_API + o.download); }
+                else if (o.status === 'het_suat') { clearInterval(POLL); result('soldout', `Đã nhận tiền đơn ${code} nhưng suất cuối vừa hết. Nhắn Zalo 0849.840.999 để được hoàn tiền.`); }
+                else if (o.status === 'thieu_tien') { clearInterval(POLL); result('err', `Đơn ${code}: số tiền chuyển chưa đủ. Nhắn Zalo 0849.840.999 để được hỗ trợ.`); }
+                return o;
+            } catch (e) {}
         }
         function loadOrders() { try { return JSON.parse(localStorage.getItem('h2dv-orders') || '[]'); } catch (e) { return []; } }
-        function buyDone() {
-            if (BUY) { const o = loadOrders(); o.unshift({ ...BUY, status: 'Chờ xác nhận' }); try { localStorage.setItem('h2dv-orders', JSON.stringify(o)); } catch (e) {} }
+        function storeOrders(o) { try { localStorage.setItem('h2dv-orders', JSON.stringify(o)); } catch (e) {} }
+        function saveOrder(x) { const o = loadOrders().filter(y => y.code !== x.code); o.unshift(x); storeOrders(o); }
+        function updateOrder(code, patch) { storeOrders(loadOrders().map(y => y.code === code ? { ...y, ...patch } : y)); }
+        function buyDone() {   // chế độ thủ công
+            if (BUY) saveOrder({ ...BUY, status: 'Chờ xác nhận' });
             closeBuyModal(); showToast('Đã ghi đơn. Gửi ảnh chuyển khoản qua Zalo để nhận skill.'); location.hash = '#don-hang'; renderOrders();
         }
-        function renderOrders() {
-            const o = loadOrders(), list = document.getElementById('orders-list');
-            document.getElementById('orders-empty').classList.toggle('hidden', o.length > 0);
-            document.getElementById('orders-note').classList.toggle('hidden', o.length === 0);
-            list.innerHTML = o.map(x => `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-                <div><div class="font-bold text-slate-900 dark:text-white">${x.plugin}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mã đơn <b class="text-slate-700 dark:text-slate-200">${x.code}</b> · ${new Date(x.time).toLocaleString('vi-VN')}</div></div>
-                <div class="flex items-center gap-3"><span class="font-extrabold text-slate-900 dark:text-white">${vnd(x.amount)}</span>
-                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">${x.status}</span></div></div>`).join('');
+        async function renderOrders() {
+            const draw = () => {
+                const o = loadOrders(), list = document.getElementById('orders-list');
+                document.getElementById('orders-empty').classList.toggle('hidden', o.length > 0);
+                document.getElementById('orders-note').classList.toggle('hidden', o.length === 0);
+                list.innerHTML = o.map(x => `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                    <div><div class="font-bold text-slate-900 dark:text-white">${x.plugin}</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mã đơn <b class="text-slate-700 dark:text-slate-200">${x.code}</b> · ${new Date(x.time).toLocaleString('vi-VN')}</div></div>
+                    <div class="flex items-center gap-3"><span class="font-extrabold text-slate-900 dark:text-white">${vnd(x.amount)}</span>
+                    ${x.download ? `<a href="${x.download}" class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-500 text-slate-950">Tải skill</a>` : ''}
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${x.status === 'Đã thanh toán' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'}">${x.status}</span></div></div>`).join('');
+            };
+            draw();
+            if (SHOP_API) { await Promise.all(loadOrders().filter(x => x.status !== 'Đã thanh toán').map(x => checkOrder(x.code, false))); draw(); }
         }
 
         function pickPlugin(id) { if (id) PLUGIN = PLUGINS.find(p => p.id === id) || PLUGIN; }
@@ -555,6 +637,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
             renderPluginCards();
+            syncStock();
             setupEventListeners();
             lucide.createIcons();
         });
@@ -618,6 +701,7 @@
                                 <i data-lucide="layers" class="w-3 h-3"></i>
                                 ${PLUGIN.style}
                             </span>
+                            ${slotChip(PLUGIN)}
                             ${PLUGIN.duration ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium"><i data-lucide="clock" class="w-3 h-3"></i> ${PLUGIN.duration}</span>` : ''}
                         </div>
 
@@ -636,10 +720,9 @@
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                 Xem chi tiết
                             </button>
-                            <button onclick="openBuyModal('${PLUGIN.id}')" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold shadow-xs shadow-amber-500/20 transition-all active:scale-95 flex items-center justify-center gap-1.5">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                                Nhận skill
-                            </button>
+                            ${isSoldOut(PLUGIN)
+                                ? `<button disabled class="py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-not-allowed"><i data-lucide="ban" class="w-3.5 h-3.5"></i> Đã bán hết</button>`
+                                : `<button onclick="openBuyModal('${PLUGIN.id}')" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold shadow-xs shadow-amber-500/20 transition-all active:scale-95 flex items-center justify-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Nhận skill</button>`}
                         </div>
                     </div>
                 </article>
