@@ -243,24 +243,25 @@
                 <!-- Interactive Canvas Viewport -->
                 <div class="relative w-full aspect-video bg-slate-950 overflow-hidden select-none">
                     <canvas id="demo-canvas" class="w-full h-full block"></canvas>
+                    <video id="demo-video" controls playsinline preload="metadata" class="hidden absolute inset-0 w-full h-full bg-black"></video>
 
-                    <div class="absolute bottom-14 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl text-center pointer-events-none">
+                    <div data-canvas-ui class="absolute bottom-14 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl text-center pointer-events-none">
                         <div id="demo-subtitle-box" class="inline-block px-4 py-2 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 text-white font-semibold text-xs sm:text-base shadow-lg transition-all">
                             Đang khởi tạo khung hình mẫu...
                         </div>
                     </div>
 
-                    <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs border border-white/10 text-[11px] font-mono text-emerald-400 flex items-center gap-2">
+                    <div data-canvas-ui class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs border border-white/10 text-[11px] font-mono text-emerald-400 flex items-center gap-2">
                         <span id="demo-spec">1920x1080 • 60FPS</span>
                         <span class="text-slate-500">|</span>
                         <span>-14.0 LUFS</span>
                     </div>
 
-                    <div id="demo-scene-indicator" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs border border-white/10 text-[11px] font-mono text-blue-300">
+                    <div id="demo-scene-indicator" data-canvas-ui class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs border border-white/10 text-[11px] font-mono text-blue-300">
                         Cảnh 1 / 4
                     </div>
 
-                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-4 py-3 flex items-center gap-3">
+                    <div data-canvas-ui class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-4 py-3 flex items-center gap-3">
                         <button id="demo-play-pause" onclick="toggleDemoPlay()" class="w-8 h-8 rounded-lg bg-white text-slate-900 flex items-center justify-center hover:bg-blue-50 transition-colors shrink-0">
                             <i id="demo-play-icon" data-lucide="pause" class="w-4 h-4"></i>
                         </button>
@@ -275,7 +276,7 @@
 
                 <!-- Demo Bottom Info & Scene Switcher -->
                 <div class="p-4 sm:px-6 bg-slate-900 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+                    <div data-canvas-ui class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
                         <span class="text-xs text-slate-400 mr-1">Chuyển nhanh phân cảnh:</span>
                         <button onclick="jumpDemoScene(0)" class="demo-scene-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white">1. Mở đầu</button>
                         <button onclick="jumpDemoScene(1)" class="demo-scene-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">2. Diễn biến</button>
@@ -400,7 +401,9 @@
                                 <line x1="168" y1="104" x2="226" y2="90" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
                                 <polygon points="197,97 191,108 203,108" fill="#e2e8f0"/>
                                 <rect x="168" y="94" width="14" height="7" fill="#dc2626"/><rect x="211" y="83" width="14" height="7" fill="#3b82f6"/>`,
-            demoDraw: drawQuansuDemo
+            demoDraw: drawQuansuDemo,
+            guideVideo: 'videos/huong-dan-quan-su-studio.mp4',
+            guidePoster: 'videos/huong-dan-quan-su-studio.jpg'
         };
 
         const PLUGINS = [HOATHINHSU, QUANSU];
@@ -502,7 +505,7 @@
                             </button>
                             <button onclick="openDemoModal('${PLUGIN.id}')" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <i data-lucide="play-circle" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
-                                Xem demo
+                                ${PLUGIN.guideVideo ? 'Video hướng dẫn' : 'Xem demo'}
                             </button>
                         </div>
                     </div>
@@ -621,6 +624,21 @@
             document.getElementById('demo-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
+            // Plugin có video hướng dẫn: phát video thật thay cho demo vẽ bằng canvas
+            const vid = document.getElementById('demo-video'), useVideo = !!PLUGIN.guideVideo;
+            document.querySelectorAll('[data-canvas-ui]').forEach(el => el.classList.toggle('hidden', useVideo));
+            document.getElementById('demo-canvas').classList.toggle('hidden', useVideo);
+            vid.classList.toggle('hidden', !useVideo);
+            if (useVideo) {
+                document.getElementById('demo-modal-title').textContent = `Video hướng dẫn: ${PLUGIN.title}`;
+                if (vid.getAttribute('src') !== PLUGIN.guideVideo) { vid.setAttribute('poster', PLUGIN.guidePoster || ''); vid.setAttribute('src', PLUGIN.guideVideo); }
+                vid.currentTime = 0; vid.play().catch(() => {});
+                if (demoAnimId) { cancelAnimationFrame(demoAnimId); demoAnimId = null; }
+                lucide.createIcons();
+                return;
+            }
+            vid.pause();
+
             demoElapsed = 0;
             demoStartTime = performance.now();
             demoIsPlaying = true;
@@ -632,6 +650,7 @@
         }
 
         function closeDemoModal() {
+            document.getElementById('demo-video').pause();
             document.getElementById('demo-modal').classList.add('hidden');
             document.body.style.overflow = '';
             if (demoAnimId) {
