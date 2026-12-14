@@ -83,6 +83,7 @@
 
                 <!-- Right Actions: Dark/Light Theme Toggle -->
                 <div class="flex items-center gap-2.5">
+                    <div id="auth-area" class="flex items-center gap-2"></div>
                     <button id="theme-toggle" aria-label="Chuyển giao diện Sáng/Tối" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                         <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
                         <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
@@ -160,7 +161,13 @@
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Đơn Hàng</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">Các skill bạn đã mua.</p>
         <div id="orders-list" class="space-y-3 mb-4"></div>
-        <p id="orders-note" class="hidden text-xs text-slate-500 dark:text-slate-400 mb-6">Danh sách này lưu trên trình duyệt của thiết bị bạn đang dùng. Cần hỗ trợ về đơn hàng? Nhắn Zalo 0849.840.999.</p>
+        <div id="orders-login" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center mb-4">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4"><i data-lucide="log-in" class="w-6 h-6"></i></div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1.5">Đăng nhập để xem đơn hàng</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Đơn hàng gắn với email của bạn, tra cứu và tải lại skill trên mọi thiết bị.</p>
+            <button onclick="openAuth('login')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm"><i data-lucide="log-in" class="w-4 h-4"></i> Đăng nhập</button>
+        </div>
+        <p id="orders-note" class="hidden text-xs text-slate-500 dark:text-slate-400 mb-6">Cần hỗ trợ về đơn hàng? Nhắn Zalo 0849.840.999 kèm mã đơn.</p>
         <div id="orders-empty" class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-10 text-center">
             <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center mb-4"><i data-lucide="receipt-text" class="w-6 h-6"></i></div>
             <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1.5">Chưa có đơn hàng nào</h2>
@@ -290,6 +297,32 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: ĐĂNG NHẬP / ĐĂNG KÝ / XÁC MINH EMAIL / QUÊN MẬT KHẨU           -->
+    <!-- ===================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-[70] hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div onclick="closeAuth()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <form id="auth-form" onsubmit="event.preventDefault(); authSubmit();" class="relative w-full max-w-md bg-[#1c1c1e] text-slate-100 border border-white/10 rounded-3xl shadow-2xl p-6 sm:p-7">
+                <div class="flex items-start justify-between mb-4">
+                    <span id="auth-kicker" class="font-mono text-xs tracking-[0.2em] text-slate-400 uppercase pt-2">Tài khoản</span>
+                    <button type="button" onclick="closeAuth()" class="p-2.5 rounded-xl border border-white/10 text-slate-300 hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <h3 id="auth-title" class="text-2xl font-extrabold mb-1.5"></h3>
+                <p id="auth-sub" class="text-sm text-slate-400 mb-5"></p>
+                <div class="space-y-3">
+                    <input id="auth-email" type="email" autocomplete="email" placeholder="Email" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400 outline-none text-[15px]">
+                    <input id="auth-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Mã 6 số trong email" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400 outline-none text-[15px] tracking-[0.3em] font-bold">
+                    <input id="auth-pass" type="password" autocomplete="current-password" placeholder="Mật khẩu" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400 outline-none text-[15px]">
+                    <input id="auth-pass2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400 outline-none text-[15px]">
+                </div>
+                <p id="auth-msg" class="hidden mt-3 text-sm"></p>
+                <button id="auth-btn" type="submit" class="mt-5 w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-base transition-all active:scale-[.98] disabled:opacity-60"></button>
+                <div id="auth-links" class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm"></div>
+            </form>
         </div>
     </div>
 
@@ -547,6 +580,7 @@
         function openBuyModal(id) {
             pickPlugin(id);
             if (PLUGIN.price === 0) { freeDownload(); return; }
+            if (SHOP_API && !ME) { openAuth('login', 'Đăng nhập để mua skill. Đơn hàng sẽ gắn với email của bạn.', () => openBuyModal(PLUGIN.id)); return; }
             const left = PLUGIN.slots ? PLUGIN.slots.left : null;
             document.getElementById('buy-title').textContent = `${PLUGIN.title} (${PLUGIN.languages.map(l => l.replace('Tiếng ', '')).join(' • ')})`;
             document.getElementById('buy-price').textContent = vnd(PLUGIN.price);
@@ -596,8 +630,9 @@
             }
             const go = document.getElementById('buy-go'); go.disabled = true; go.textContent = 'Đang tạo đơn…';
             try {
-                const r = await fetch(SHOP_API + '/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plugin: PLUGIN.id }) });
+                const r = await fetch(SHOP_API + '/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeader() }, body: JSON.stringify({ plugin: PLUGIN.id }) });
                 const o = await r.json();
+                if (o.needLogin) { setMe(null); closeBuyModal(); openAuth('login', 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.', () => openBuyModal(PLUGIN.id)); return; }
                 if (!r.ok) { if (o.soldOut) { syncStock(); result('soldout', 'Skill này đã bán hết suất.'); } else result('err', o.error || 'Không tạo được đơn, vui lòng thử lại.'); return; }
                 BUY = { code: o.code, plugin: PLUGIN.title, amount: o.amount, time: new Date().toISOString(), status: 'Chờ thanh toán' };
                 saveOrder(BUY); showQR(o);
@@ -625,19 +660,107 @@
             closeBuyModal(); showToast('Đã ghi đơn. Gửi ảnh chuyển khoản qua Zalo để nhận skill.'); location.hash = '#don-hang'; renderOrders();
         }
         async function renderOrders() {
-            const draw = () => {
-                const o = loadOrders(), list = document.getElementById('orders-list');
-                document.getElementById('orders-empty').classList.toggle('hidden', o.length > 0);
-                document.getElementById('orders-note').classList.toggle('hidden', o.length === 0);
-                list.innerHTML = o.map(x => `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-                    <div><div class="font-bold text-slate-900 dark:text-white">${x.plugin}</div>
-                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mã đơn <b class="text-slate-700 dark:text-slate-200">${x.code}</b> · ${new Date(x.time).toLocaleString('vi-VN')}</div></div>
-                    <div class="flex items-center gap-3"><span class="font-extrabold text-slate-900 dark:text-white">${vnd(x.amount)}</span>
-                    ${x.download ? `<a href="${x.download}" class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-500 text-slate-950">Tải skill</a>` : ''}
-                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${x.status === 'Đã thanh toán' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'}">${x.status}</span></div></div>`).join('');
-            };
-            draw();
-            if (SHOP_API) { await Promise.all(loadOrders().filter(x => x.status !== 'Đã thanh toán').map(x => checkOrder(x.code, false))); draw(); }
+            const list = document.getElementById('orders-list'), empty = document.getElementById('orders-empty'), note = document.getElementById('orders-note'), login = document.getElementById('orders-login');
+            const row = (x) => `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div><div class="font-bold text-slate-900 dark:text-white">${x.plugin}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mã đơn <b class="text-slate-700 dark:text-slate-200">${x.code}</b> · ${new Date(x.time).toLocaleString('vi-VN')}</div></div>
+                <div class="flex items-center gap-3"><span class="font-extrabold text-slate-900 dark:text-white">${vnd(x.amount)}</span>
+                ${x.download ? `<a href="${x.download}" class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-500 text-slate-950">Tải skill</a>` : ''}
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${x.status === 'Đã thanh toán' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'}">${x.status}</span></div></div>`;
+            if (!SHOP_API) {   // chế độ thủ công: đơn lưu trên trình duyệt
+                const o = loadOrders(); login.classList.add('hidden');
+                empty.classList.toggle('hidden', o.length > 0); note.classList.toggle('hidden', o.length === 0); list.innerHTML = o.map(row).join(''); return;
+            }
+            if (!ME) { login.classList.remove('hidden'); empty.classList.add('hidden'); note.classList.add('hidden'); list.innerHTML = ''; lucide.createIcons(); return; }
+            login.classList.add('hidden');
+            list.innerHTML = '<p class="text-sm text-slate-500">Đang tải đơn hàng…</p>';
+            try {
+                const r = await fetch(SHOP_API + '/api/my/orders', { headers: authHeader() });
+                if (r.status === 401) { setMe(null); return renderOrders(); }
+                const o = (await r.json()).filter(x => x.status !== 'expired' || false).map(x => ({ code: x.code, plugin: x.title, amount: x.amount, time: x.created, status: STATUS[x.status] || x.status, download: x.download ? SHOP_API + x.download : null }));
+                empty.classList.toggle('hidden', o.length > 0); note.classList.toggle('hidden', o.length === 0); list.innerHTML = o.map(row).join('');
+            } catch (e) { list.innerHTML = '<p class="text-sm text-red-500">Không tải được đơn hàng, vui lòng thử lại.</p>'; }
+        }
+
+        // =====================================================================
+        // TÀI KHOẢN (email + mật khẩu, mã xác minh gửi qua email)
+        // =====================================================================
+        let ME = null, AUTH = { view: 'login', email: '', after: null };
+        try { ME = JSON.parse(localStorage.getItem('h2dv-me') || 'null'); } catch (e) {}
+        const authHeader = () => (ME ? { Authorization: 'Bearer ' + ME.token } : {});
+        function setMe(m) { ME = m; try { m ? localStorage.setItem('h2dv-me', JSON.stringify(m)) : localStorage.removeItem('h2dv-me'); } catch (e) {} renderAuthArea(); }
+        function renderAuthArea() {
+            const el = document.getElementById('auth-area'); if (!el) return;
+            if (!SHOP_API) { el.innerHTML = ''; return; }
+            el.innerHTML = ME
+                ? `<span class="hidden sm:inline text-sm text-slate-600 dark:text-slate-300 max-w-[200px] truncate" title="${ME.email}">${ME.email}</span>
+                   <button onclick="logout()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Đăng xuất</button>`
+                : `<button onclick="openAuth('login')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Đăng nhập</button>`;
+        }
+        async function logout() { try { await fetch(SHOP_API + '/api/auth/logout', { method: 'POST', headers: authHeader() }); } catch (e) {} setMe(null); showToast('Đã đăng xuất'); if ((location.hash || '') === '#don-hang') renderOrders(); }
+        const VIEWS = {
+            login: { t: 'Đăng nhập', s: 'Đăng nhập bằng email để mua và tra cứu đơn hàng.', f: ['email', 'pass'], b: 'Đăng nhập' },
+            register: { t: 'Tạo tài khoản', s: 'Mã xác minh sẽ được gửi tới email của bạn.', f: ['email', 'pass', 'pass2'], b: 'Đăng ký' },
+            verify: { t: 'Xác minh email', s: '', f: ['code'], b: 'Xác minh' },
+            forgot: { t: 'Quên mật khẩu', s: 'Nhập email đã đăng ký, chúng tôi gửi mã đặt lại mật khẩu.', f: ['email'], b: 'Gửi mã' },
+            reset: { t: 'Đặt mật khẩu mới', s: '', f: ['code', 'pass', 'pass2'], b: 'Đổi mật khẩu' },
+        };
+        function openAuth(view, note, after) {
+            if (after !== undefined) AUTH.after = after; else if (view === 'login') AUTH.after = null;
+            authView(view, note);
+            document.getElementById('auth-modal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+        function closeAuth() { document.getElementById('auth-modal').classList.add('hidden'); document.body.style.overflow = ''; }
+        function authMsg(text, ok) { const m = document.getElementById('auth-msg'); m.classList.toggle('hidden', !text); m.textContent = text || ''; m.className = 'mt-3 text-sm ' + (ok ? 'text-emerald-400' : 'text-red-400'); }
+        function authView(view, note) {
+            AUTH.view = view; const v = VIEWS[view];
+            document.getElementById('auth-title').textContent = v.t;
+            document.getElementById('auth-sub').textContent = note || v.s || (view === 'verify' || view === 'reset' ? `Mã 6 số đã gửi tới ${AUTH.email}. Kiểm tra cả thư mục Spam/Quảng cáo.` : '');
+            ['email', 'code', 'pass', 'pass2'].forEach(k => { const el = document.getElementById('auth-' + k); el.classList.toggle('hidden', !v.f.includes(k)); if (k !== 'email') el.value = ''; });
+            document.getElementById('auth-email').value = AUTH.email || document.getElementById('auth-email').value;
+            document.getElementById('auth-pass').placeholder = view === 'login' ? 'Mật khẩu' : 'Mật khẩu (ít nhất 8 ký tự)';
+            document.getElementById('auth-pass').autocomplete = view === 'login' ? 'current-password' : 'new-password';
+            document.getElementById('auth-btn').textContent = v.b; document.getElementById('auth-btn').disabled = false;
+            const L = (lbl, fn) => `<button type="button" onclick="${fn}" class="text-amber-400 hover:underline font-semibold">${lbl}</button>`;
+            document.getElementById('auth-links').innerHTML = {
+                login: `<span class="text-slate-400">Chưa có tài khoản? ${L('Đăng ký', "authView('register')")}</span>${L('Quên mật khẩu?', "authView('forgot')")}`,
+                register: `<span class="text-slate-400">Đã có tài khoản? ${L('Đăng nhập', "authView('login')")}</span>`,
+                verify: `${L('Gửi lại mã', "resendCode('verify')")}${L('Đổi email', "authView('register')")}`,
+                forgot: `${L('Quay lại đăng nhập', "authView('login')")}`,
+                reset: `${L('Gửi lại mã', "resendCode('reset')")}${L('Quay lại đăng nhập', "authView('login')")}`,
+            }[view];
+            authMsg('');
+            setTimeout(() => { const f = document.querySelector('#auth-form input:not(.hidden)'); if (f) f.focus(); }, 50);
+        }
+        async function api(path, body) {
+            const r = await fetch(SHOP_API + '/api/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const d = await r.json().catch(() => ({ error: 'Lỗi máy chủ' })); if (!r.ok) throw new Error(d.error || 'Có lỗi xảy ra'); return d;
+        }
+        function loggedIn(d) {
+            setMe({ email: d.email, token: d.token }); closeAuth(); showToast('Đã đăng nhập: ' + d.email);
+            const f = AUTH.after; AUTH.after = null; if (f) f(); else if ((location.hash || '') === '#don-hang') renderOrders();
+        }
+        async function resendCode(purpose) {
+            try { const d = await api('resend', { email: AUTH.email, purpose }); authMsg(d.wait ? `Vui lòng đợi ${d.wait} giây rồi gửi lại.` : 'Đã gửi lại mã, kiểm tra email.', !d.wait); }
+            catch (e) { authMsg(e.message); }
+        }
+        async function authSubmit() {
+            const email = document.getElementById('auth-email').value.trim().toLowerCase(), code = document.getElementById('auth-code').value.trim();
+            const pass = document.getElementById('auth-pass').value, pass2 = document.getElementById('auth-pass2').value;
+            const v = AUTH.view, btn = document.getElementById('auth-btn');
+            if ((v === 'register' || v === 'reset') && pass !== pass2) return authMsg('Hai lần nhập mật khẩu không khớp');
+            if ((v === 'register' || v === 'reset') && pass.length < 8) return authMsg('Mật khẩu cần ít nhất 8 ký tự');
+            if ((v === 'verify' || v === 'reset') && !/^\d{6}$/.test(code)) return authMsg('Nhập đủ 6 số trong email');
+            btn.disabled = true; authMsg('');
+            try {
+                if (v === 'login') { AUTH.email = email; const d = await api('login', { email, password: pass }); if (d.needVerify) authView('verify', d.wait ? `Email chưa xác minh. Mã đã gửi tới ${email} trước đó, kiểm tra hộp thư.` : `Email chưa xác minh. Mã 6 số đã gửi tới ${email}.`); else loggedIn(d); }
+                else if (v === 'register') { AUTH.email = email; await api('register', { email, password: pass }); authView('verify'); }
+                else if (v === 'verify') loggedIn(await api('verify', { email: AUTH.email, code }));
+                else if (v === 'forgot') { AUTH.email = email; const d = await api('forgot', { email }); authView('reset', d.wait ? `Mã đã được gửi gần đây tới ${email}, kiểm tra hộp thư (đợi ${d.wait}s để gửi lại).` : `Nếu ${email} đã đăng ký, mã 6 số vừa được gửi tới email này.`); }
+                else if (v === 'reset') loggedIn(await api('reset', { email: AUTH.email, code, password: pass }));
+            } catch (e) { authMsg(e.message); }
+            btn.disabled = false;
         }
 
         function pickPlugin(id) { if (id) PLUGIN = PLUGINS.find(p => p.id === id) || PLUGIN; }
@@ -646,6 +769,7 @@
             initTheme();
             renderPluginCards();
             syncStock();
+            renderAuthArea();
             setupEventListeners();
             lucide.createIcons();
         });
@@ -670,6 +794,7 @@
                     closeDetailModal();
                     closeDemoModal();
                     closeBuyModal();
+                    closeAuth();
                 }
             });
         }

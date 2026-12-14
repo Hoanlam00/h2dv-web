@@ -8,6 +8,8 @@
 //   SEPAY_SECRET : Secret – "Secret Key" của webhook SePay (kiểu xác thực HMAC-SHA256)
 //   ADMIN_KEY    : Secret – mật khẩu trang /admin do bạn tự đặt
 //   VA_NUMBER    : Text   – số tài khoản ảo (VA) BIDV do SePay cấp
+//   RESEND_API_KEY : Secret – khoá API của Resend (gửi mã xác minh qua email)
+//   MAIL_FROM      : Text   – địa chỉ gửi, ví dụ: h2dv.site <no-reply@h2dv.site>
 // =============================================================================
 
 // ---- Danh sách skill đang bán. Sửa ở đây khi thêm skill / đổi giá / đổi số suất.
@@ -23,7 +25,7 @@ const HOLD_MINUTES = 15;           // giữ suất cho đơn chưa thanh toán t
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
 const now = () => Date.now();
@@ -36,7 +38,13 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS orders (code TEXT PRIMARY KEY, plugin TEXT NOT NULL, amount INTEGER NOT NULL,
       status TEXT NOT NULL, token TEXT, created INTEGER NOT NULL, expires INTEGER NOT NULL, paid INTEGER, tx_id INTEGER)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS txs (id INTEGER PRIMARY KEY, code TEXT, amount INTEGER, content TEXT, at INTEGER)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, hash TEXT NOT NULL, salt TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0,
+      fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS codes (email TEXT NOT NULL, purpose TEXT NOT NULL, hash TEXT NOT NULL, expires INTEGER NOT NULL,
+      tries INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL, PRIMARY KEY (email, purpose))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, email TEXT NOT NULL, expires INTEGER NOT NULL)`),
   ]);
+  try { await env.DB.prepare(`ALTER TABLE orders ADD COLUMN email TEXT`).run(); } catch (e) { /* đã có cột */ }
   for (const [id, p] of Object.entries(PLUGINS)) {
     await env.DB.prepare(`INSERT OR IGNORE INTO counters (plugin, sold) VALUES (?, ?)`).bind(id, p.soldStart || 0).run();
   }
@@ -54,7 +62,7 @@ async function stock(env, id) {
 const rand = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const qrUrl = (env, amount, code) => `https://qr.sepay.vn/img?acc=${encodeURIComponent(env.VA_NUMBER)}&bank=${BANK.short}&amount=${amount}&des=${encodeURIComponent(code)}`;
 
-async function createOrder(env, id) {
+async function createOrder(env, id, email) {
   const p = PLUGINS[id];
   if (!p) return json({ error: 'Không có skill này' }, 404);
   if (p.price === 0) return json({ free: true, download: `/dl/free/${id}` });
@@ -64,8 +72,8 @@ async function createOrder(env, id) {
   let code;
   for (let i = 0; i < 5; i++) {
     code = CODE_PREFIX + String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
-    const r = await env.DB.prepare(`INSERT OR IGNORE INTO orders (code, plugin, amount, status, created, expires) VALUES (?, ?, ?, 'pending', ?, ?)`)
-      .bind(code, id, p.price, now(), now() + HOLD_MINUTES * 60000).run();
+    const r = await env.DB.prepare(`INSERT OR IGNORE INTO orders (code, plugin, amount, status, created, expires, email) VALUES (?, ?, ?, 'pending', ?, ?, ?)`)
+      .bind(code, id, p.price, now(), now() + HOLD_MINUTES * 60000, email).run();
     if (r.meta.changes) break;
   }
   return json({ code, amount: p.price, bank: BANK.name, holder: BANK.holder, account: env.VA_NUMBER, qr: qrUrl(env, p.price, code), expires: now() + HOLD_MINUTES * 60000 });
@@ -77,6 +85,142 @@ async function orderStatus(env, code) {
   let status = o.status;
   if (status === 'pending' && o.expires < now()) status = 'expired';   // vẫn nhận tiền nếu chuyển muộn mà còn suất
   return json({ code: o.code, plugin: o.plugin, title: PLUGINS[o.plugin]?.title, amount: o.amount, status, download: o.status === 'paid' ? `/dl/${o.token}` : null });
+}
+
+
+// =============================================================================
+// TÀI KHOẢN: đăng ký bằng email + mật khẩu, mã xác minh 6 số gửi qua email (Resend),
+// quên mật khẩu → mã đặt lại gửi qua email. Phiên đăng nhập 30 ngày.
+// =============================================================================
+const enc = (s) => new TextEncoder().encode(s);
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', enc(s)));
+async function hashPass(pass, salt) {
+  const key = await crypto.subtle.importKey('raw', enc(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc(salt), iterations: 100000 }, key, 256));
+}
+const normEmail = (e) => String(e || '').trim().toLowerCase();
+const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 120;
+const CODE_TTL = 10 * 60000, CODE_GAP = 60000, SESSION_TTL = 30 * 24 * 3600000;
+
+async function sendMail(env, to, subject, html) {
+  if (env.MAIL_DEBUG === '1') { console.log('MAIL', to, subject); return; }   // chỉ dùng khi chạy thử trên máy
+  if (!env.RESEND_API_KEY) throw new Error('Chưa cấu hình gửi email (RESEND_API_KEY)');
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM || 'h2dv.site <no-reply@h2dv.site>', to: [to], subject, html }),
+  });
+  if (!r.ok) throw new Error('Gửi email thất bại: ' + (await r.text()).slice(0, 200));
+}
+const mailHtml = (title, code, note) => `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #eee;border-radius:12px">
+  <h2 style="margin:0 0 12px">${title}</h2><p>Mã của bạn là:</p>
+  <p style="font-size:34px;font-weight:800;letter-spacing:8px;margin:8px 0 16px">${code}</p>
+  <p style="color:#555">${note} Mã có hiệu lực trong 10 phút. Nếu không phải bạn yêu cầu, hãy bỏ qua email này.</p>
+  <p style="color:#999;font-size:12px">h2dv.site · Zalo hỗ trợ 0849.840.999</p></div>`;
+
+async function issueCode(env, email, purpose) {
+  const old = await env.DB.prepare(`SELECT sent FROM codes WHERE email = ? AND purpose = ?`).bind(email, purpose).first();
+  if (old && now() - old.sent < CODE_GAP) return { wait: Math.ceil((CODE_GAP - (now() - old.sent)) / 1000) };
+  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  await env.DB.prepare(`INSERT OR REPLACE INTO codes (email, purpose, hash, expires, tries, sent) VALUES (?, ?, ?, ?, 0, ?)`)
+    .bind(email, purpose, await sha(code + email + purpose), now() + CODE_TTL, now()).run();
+  if (purpose === 'verify') await sendMail(env, email, `Mã xác minh h2dv.site: ${code}`, mailHtml('Xác minh email', code, 'Nhập mã này trên h2dv.site để hoàn tất đăng ký.'));
+  else await sendMail(env, email, `Mã đặt lại mật khẩu h2dv.site: ${code}`, mailHtml('Đặt lại mật khẩu', code, 'Nhập mã này trên h2dv.site để đặt mật khẩu mới.'));
+  return { sent: true };
+}
+async function checkCode(env, email, purpose, code) {
+  const c = await env.DB.prepare(`SELECT * FROM codes WHERE email = ? AND purpose = ?`).bind(email, purpose).first();
+  if (!c || c.expires < now()) return 'Mã đã hết hạn, hãy bấm gửi lại mã';
+  if (c.tries >= 5) return 'Nhập sai quá nhiều lần, hãy bấm gửi lại mã';
+  if (c.hash !== (await sha(String(code || '').trim() + email + purpose))) {
+    await env.DB.prepare(`UPDATE codes SET tries = tries + 1 WHERE email = ? AND purpose = ?`).bind(email, purpose).run();
+    return 'Mã không đúng';
+  }
+  await env.DB.prepare(`DELETE FROM codes WHERE email = ? AND purpose = ?`).bind(email, purpose).run();
+  return null;
+}
+async function newSession(env, email) {
+  const token = rand(32);
+  await env.DB.prepare(`INSERT INTO sessions (token, email, expires) VALUES (?, ?, ?)`).bind(token, email, now() + SESSION_TTL).run();
+  return json({ token, email });
+}
+async function sessionEmail(req, env) {
+  const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!t) return null;
+  const s = await env.DB.prepare(`SELECT email FROM sessions WHERE token = ? AND expires > ?`).bind(t, now()).first();
+  return s ? s.email : null;
+}
+
+async function auth(req, env, path) {
+  const b = await req.json().catch(() => ({}));
+  const email = normEmail(b.email), pass = String(b.password || '');
+  const bad = (m, s = 400) => json({ error: m }, s);
+  try {
+    if (path === 'register') {
+      if (!validEmail(email)) return bad('Email không hợp lệ');
+      if (pass.length < 8) return bad('Mật khẩu cần ít nhất 8 ký tự');
+      const u = await env.DB.prepare(`SELECT verified FROM users WHERE email = ?`).bind(email).first();
+      if (u && u.verified) return bad('Email này đã có tài khoản. Hãy đăng nhập hoặc dùng Quên mật khẩu.', 409);
+      const salt = rand(16);
+      await env.DB.prepare(`INSERT OR REPLACE INTO users (email, hash, salt, verified, created) VALUES (?, ?, ?, 0, ?)`).bind(email, await hashPass(pass, salt), salt, now()).run();
+      const r = await issueCode(env, email, 'verify');
+      return json({ needVerify: true, email, ...r });
+    }
+    if (path === 'verify') {
+      const err = await checkCode(env, email, 'verify', b.code);
+      if (err) return bad(err);
+      await env.DB.prepare(`UPDATE users SET verified = 1 WHERE email = ?`).bind(email).run();
+      return newSession(env, email);
+    }
+    if (path === 'resend') {
+      const purpose = b.purpose === 'reset' ? 'reset' : 'verify';
+      const u = await env.DB.prepare(`SELECT verified FROM users WHERE email = ?`).bind(email).first();
+      if (u && (purpose === 'reset' ? u.verified : !u.verified)) return json(await issueCode(env, email, purpose));
+      return json({ sent: true });
+    }
+    if (path === 'login') {
+      const u = await env.DB.prepare(`SELECT * FROM users WHERE email = ?`).bind(email).first();
+      if (!u) return bad('Email hoặc mật khẩu không đúng', 401);
+      if (u.locked_until > now()) return bad('Đăng nhập sai nhiều lần. Thử lại sau ít phút hoặc dùng Quên mật khẩu.', 429);
+      if ((await hashPass(pass, u.salt)) !== u.hash) {
+        const f = u.fails + 1;
+        await env.DB.prepare(`UPDATE users SET fails = ?, locked_until = ? WHERE email = ?`).bind(f >= 5 ? 0 : f, f >= 5 ? now() + 10 * 60000 : 0, email).run();
+        return bad('Email hoặc mật khẩu không đúng', 401);
+      }
+      await env.DB.prepare(`UPDATE users SET fails = 0, locked_until = 0 WHERE email = ?`).bind(email).run();
+      if (!u.verified) { const r = await issueCode(env, email, 'verify'); return json({ needVerify: true, email, ...r }); }
+      return newSession(env, email);
+    }
+    if (path === 'forgot') {
+      if (!validEmail(email)) return bad('Email không hợp lệ');
+      const u = await env.DB.prepare(`SELECT verified FROM users WHERE email = ?`).bind(email).first();
+      if (u && u.verified) { const r = await issueCode(env, email, 'reset'); if (r.wait) return json({ sent: true, wait: r.wait }); }
+      return json({ sent: true });   // không tiết lộ email có tồn tại hay không
+    }
+    if (path === 'reset') {
+      if (pass.length < 8) return bad('Mật khẩu cần ít nhất 8 ký tự');
+      const err = await checkCode(env, email, 'reset', b.code);
+      if (err) return bad(err);
+      const salt = rand(16);
+      await env.DB.prepare(`UPDATE users SET hash = ?, salt = ?, fails = 0, locked_until = 0 WHERE email = ?`).bind(await hashPass(pass, salt), salt, email).run();
+      await env.DB.prepare(`DELETE FROM sessions WHERE email = ?`).bind(email).run();   // đăng xuất mọi thiết bị cũ
+      return newSession(env, email);
+    }
+    if (path === 'logout') {
+      const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      if (t) await env.DB.prepare(`DELETE FROM sessions WHERE token = ?`).bind(t).run();
+      return json({ ok: true });
+    }
+  } catch (e) {
+    return bad(String(e.message || e), 502);
+  }
+  return bad('Không có chức năng này', 404);
+}
+
+async function myOrders(env, email) {
+  const rows = (await env.DB.prepare(`SELECT code, plugin, amount, status, token, created, expires FROM orders WHERE email = ? ORDER BY created DESC LIMIT 100`).bind(email).all()).results;
+  return json(rows.map((o) => ({ code: o.code, plugin: o.plugin, title: PLUGINS[o.plugin]?.title || o.plugin, amount: o.amount, created: o.created,
+    status: o.status === 'pending' && o.expires < now() ? 'expired' : o.status, download: o.status === 'paid' ? `/dl/${o.token}` : null })));
 }
 
 // ---- SePay webhook (HMAC-SHA256: header X-SePay-Signature = "sha256=" + hex(HMAC(secret, timestamp + "." + rawBody)))
@@ -143,7 +287,7 @@ async function up(){const f=document.getElementById('f').files[0];if(!f)return;c
 async function setSold(){const r=await fetch('/admin/sold',{method:'POST',headers:{'X-Admin-Key':K(),'Content-Type':'application/json'},body:JSON.stringify({plugin:p2.value,sold:+s.value})});r2.textContent=await r.text();load();}
 async function load(){const r=await fetch('/admin/orders',{headers:{'X-Admin-Key':K()}});if(!r.ok){out.textContent='Sai mật khẩu';return;}const d=await r.json();
 out.innerHTML='<h3>Suất</h3>'+d.stock.map(x=>x.title+': đã bán '+x.sold+(x.max?'/'+x.max:'')+(x.held?' · đang giữ '+x.held:'')+' · file: '+(x.file?'có':'CHƯA CÓ')).join('<br>')+
-'<h3>Đơn gần đây</h3><table><tr><th>Mã</th><th>Skill</th><th>Tiền</th><th>Trạng thái</th><th>Tạo lúc</th></tr>'+d.orders.map(o=>'<tr><td>'+o.code+'</td><td>'+o.plugin+'</td><td>'+o.amount+'</td><td>'+o.status+'</td><td>'+new Date(o.created).toLocaleString('vi-VN')+'</td></tr>').join('')+'</table>';}
+'<h3>Đơn gần đây</h3><table><tr><th>Mã</th><th>Email</th><th>Skill</th><th>Tiền</th><th>Trạng thái</th><th>Tạo lúc</th></tr>'+d.orders.map(o=>'<tr><td>'+o.code+'</td><td>'+(o.email||'')+'</td><td>'+o.plugin+'</td><td>'+o.amount+'</td><td>'+o.status+'</td><td>'+new Date(o.created).toLocaleString('vi-VN')+'</td></tr>').join('')+'</table>';}
 </script>`;
 
 async function admin(req, env, url) {
@@ -163,7 +307,7 @@ async function admin(req, env, url) {
     return new Response('Đã lưu');
   }
   if (url.pathname === '/admin/orders') {
-    const orders = (await env.DB.prepare(`SELECT code, plugin, amount, status, created FROM orders ORDER BY created DESC LIMIT 100`).all()).results;
+    const orders = (await env.DB.prepare(`SELECT code, plugin, amount, status, created, email FROM orders ORDER BY created DESC LIMIT 100`).all()).results;
     const st = [];
     for (const id of Object.keys(PLUGINS)) st.push({ ...(await stock(env, id)), file: !!(await env.FILES.get('file:' + id, 'stream')) });
     return json({ stock: st, orders });
@@ -179,7 +323,15 @@ export default {
       await schema(env);
       const p = url.pathname;
       if (p === '/api/plugins') return json(await Promise.all(Object.keys(PLUGINS).map((id) => stock(env, id))));
-      if (p === '/api/orders' && req.method === 'POST') { const b = await req.json().catch(() => ({})); return createOrder(env, b.plugin); }
+      if (p.startsWith('/api/auth/') && req.method === 'POST') return auth(req, env, p.slice(10));
+      if (p === '/api/me') { const e = await sessionEmail(req, env); return e ? json({ email: e }) : json({ error: 'Chưa đăng nhập' }, 401); }
+      if (p === '/api/my/orders') { const e = await sessionEmail(req, env); return e ? myOrders(env, e) : json({ error: 'Chưa đăng nhập' }, 401); }
+      if (p === '/api/orders' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const e = await sessionEmail(req, env);
+        if (!e && PLUGINS[b.plugin]?.price !== 0) return json({ error: 'Vui lòng đăng nhập để mua', needLogin: true }, 401);
+        return createOrder(env, b.plugin, e);
+      }
       if (p.startsWith('/api/orders/')) return orderStatus(env, decodeURIComponent(p.slice(12)));
       if (p === '/webhook/sepay' && req.method === 'POST') return webhook(req, env);
       if (p.startsWith('/dl/free/')) { const id = p.slice(9); return PLUGINS[id]?.price === 0 ? serveFile(env, id) : new Response('Skill này không miễn phí', { status: 403 }); }

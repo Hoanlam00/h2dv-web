@@ -40,3 +40,11 @@ Gửi địa chỉ Worker cho Claude (hoặc tự sửa `const SHOP_API = '';` t
 - Trang `/admin`: xem đơn, sửa số đã bán, tải bản plugin mới.
 - Đổi giá / số suất / thêm skill: sửa khối `PLUGINS` đầu file `worker.js` và mảng `PLUGINS` trong `index.html`.
 - Skill miễn phí: `price: 0` → bấm "Nhận skill" là tải ngay.
+
+## Đăng nhập bằng email (mã xác minh, quên mật khẩu)
+1. Tạo tài khoản **resend.com** → **Domains → Add domain** `h2dv.site` → thêm các bản ghi DNS (TXT/MX) mà Resend hiển thị vào trang quản lý DNS của nhà cung cấp tên miền (Tenten) → bấm **Verify**.
+2. Resend → **API Keys → Create API key** (quyền Sending access).
+3. Cloudflare → Worker `h2dv-shop` → Settings → Variables and Secrets:
+   - `RESEND_API_KEY` (Secret): khoá API vừa tạo
+   - `MAIL_FROM` (Text): `h2dv.site <no-reply@h2dv.site>`
+4. Dán `server/worker.js` mới vào Worker → Deploy, rồi đưa `index.html` mới lên.
