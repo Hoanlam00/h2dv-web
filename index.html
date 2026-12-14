@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kho Skill & Plugin AI Làm Video Tự Động | H2Dev AI Studio</title>
+    <title>Hoạt Hình Lịch Sử | Plugins / Skills - h2dv.site</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -36,7 +36,6 @@
         }
     </script>
     <style>
-        /* Custom animations & scrollbars */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -51,347 +50,79 @@
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(156, 163, 175, 0.7);
         }
-
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .animate-float {
-            animation: floatSlow 4s ease-in-out infinite;
-        }
-
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 0.6; }
-            50% { opacity: 1; }
-        }
-        .animate-pulse-glow {
-            animation: pulseGlow 2.5s ease-in-out infinite;
-        }
-
         .glass-nav {
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
-
-        /* Demo Canvas Animations */
-        @keyframes scanline {
-            0% { transform: translateY(-100%); }
-            100% { transform: translateY(100%); }
-        }
-        .demo-scanline {
-            animation: scanline 3s linear infinite;
-        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-blue-500 selection:text-white">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-blue-500 selection:text-white min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Header / Navigation -->
+    <!-- Header / Navigation (Chỉ giữ lại mục Plugins / Skills) -->
     <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 glass-nav">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <!-- Logo -->
                 <div class="flex items-center gap-3">
-                    <a href="#" class="flex items-center gap-2.5 group">
+                    <a href="#plugins-section" class="flex items-center gap-2.5 group">
                         <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
                             <i data-lucide="sparkles" class="w-5 h-5"></i>
                         </div>
                         <div class="flex flex-col">
-                            <span class="font-extrabold text-lg tracking-tight leading-none bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">H2Dev<span class="text-blue-600 dark:text-blue-400">.ai.vn</span></span>
+                            <span class="font-extrabold text-lg tracking-tight leading-none bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">h2dv<span class="text-blue-600 dark:text-blue-400">.site</span></span>
                             <span class="text-[10px] font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-0.5">AI Video Plugins</span>
                         </div>
                     </a>
                 </div>
 
-                <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
-                    <a href="#" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Trang chủ</a>
+                <!-- Navigation: Chỉ duy nhất Plugins / Skills -->
+                <nav class="flex items-center gap-7 text-sm font-medium">
                     <a href="#plugins-section" class="text-blue-600 dark:text-blue-400 font-semibold relative py-5">
                         Plugins / Skills
                         <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"></span>
                     </a>
-                    <a href="#quick-guide" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Hướng dẫn</a>
-                    <a href="#footer-community" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Cộng đồng</a>
                 </nav>
 
-                <!-- Right Actions -->
+                <!-- Right Actions: Dark/Light Theme Toggle -->
                 <div class="flex items-center gap-2.5">
-                    <!-- Dark/Light Theme Toggle -->
                     <button id="theme-toggle" aria-label="Chuyển giao diện Sáng/Tối" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                         <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
                         <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
                     </button>
-
-                    <!-- Notify Me CTA -->
-                    <button onclick="openNotifyModal()" class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 shadow-sm transition-all active:scale-95">
-                        <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400 dark:text-blue-600"></i>
-                        <span class="hidden sm:inline">Báo tôi khi có plugin mới</span>
-                        <span class="sm:hidden">Nhận tin mới</span>
-                    </button>
-
-                    <!-- Mobile menu button -->
-                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
-                        <i data-lucide="menu" class="w-5 h-5"></i>
-                    </button>
                 </div>
             </div>
-        </div>
-
-        <!-- Mobile Navigation Drawer -->
-        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-2 text-sm font-medium">
-            <a href="#" class="block py-2 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">Trang chủ</a>
-            <a href="#plugins-section" class="block py-2 px-3 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold">Plugins / Skills</a>
-            <a href="#quick-guide" class="block py-2 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">Hướng dẫn cài đặt</a>
-            <a href="#footer-community" class="block py-2 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900">Cộng đồng</a>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden pt-12 pb-10 sm:pt-16 sm:pb-14 border-b border-slate-200/70 dark:border-slate-800/70 bg-gradient-to-b from-white via-slate-50/80 to-slate-50 dark:from-slate-900/50 dark:via-slate-950 dark:to-slate-950">
-        <!-- Subtle background grid pattern -->
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[280px] bg-blue-500/10 dark:bg-blue-500/15 blur-[100px] rounded-full pointer-events-none"></div>
-
-        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <!-- Top Pill -->
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-6 shadow-xs">
-                <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-600 dark:bg-blue-400"></span>
-                </span>
-                Hệ sinh thái Claude Cowork & AI Video Engine v2.6
-            </div>
-
-            <!-- Main Heading -->
-            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-5">
-                Kho Skill & Plugin AI <br class="hidden sm:inline" />
-                <span class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-blue-400 dark:via-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">Làm Video Tự Động</span>
-            </h1>
-
-            <!-- Subtitle -->
-            <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-8">
-                Biến một ý tưởng thô thành video hoàn chỉnh chuẩn 1080p chỉ với 2 câu lệnh trên Claude. Tự động viết kịch bản giữ chân, dựng hoạt họa 2D/3D bằng code, đồng bộ giọng đọc và xuất trọn bộ SEO YouTube.
-            </p>
-
-            <!-- Quick Stats -->
-            <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-sm text-slate-600 dark:text-slate-400">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="terminal" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
-                    <span><strong class="text-slate-900 dark:text-white font-semibold">2 Lệnh</strong> từ ý tưởng ra MP4</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <i data-lucide="volume-2" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-                    <span>Âm thanh chuẩn <strong class="text-slate-900 dark:text-white font-semibold">-14 LUFS</strong></span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <i data-lucide="layers" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
-                    <span><strong class="text-slate-900 dark:text-white font-semibold">100%</strong> Render tự động</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Main Content: Filters & Plugin Grid -->
-    <main id="plugins-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        
-        <!-- Filter & Search Control Box -->
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs mb-8">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
-                <!-- Search Bar -->
-                <div class="relative flex-1 max-w-xl">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input 
-                        type="text" 
-                        id="search-input" 
-                        placeholder="Tìm theo tên plugin, câu lệnh (/kich-ban...), hoặc chủ đề..." 
-                        class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
-                    >
-                    <button id="clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <!-- Result Counter & Reset -->
-                <div class="flex items-center justify-between lg:justify-end gap-4 text-sm">
-                    <span class="text-slate-500 dark:text-slate-400">
-                        Hiển thị <strong id="result-count" class="text-slate-900 dark:text-white font-bold">8</strong> / 8 plugins
-                    </span>
-                    <button id="reset-filters-btn" onclick="resetAllFilters()" class="hidden items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        Đặt lại bộ lọc
-                    </button>
-                </div>
-            </div>
-
-            <!-- Filter Pills Groups -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
-                <!-- Filter 1: Mức giá / Gói -->
-                <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Mức giá / Gói</label>
-                    <div class="flex flex-wrap gap-1.5" id="filter-tier">
-                        <button data-value="all" class="filter-pill active px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs">Tất cả</button>
-                        <button data-value="Miễn phí" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Miễn phí</button>
-                        <button data-value="VIP" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">VIP</button>
-                        <button data-value="Giới hạn" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Giới hạn</button>
-                    </div>
-                </div>
-
-                <!-- Filter 2: Ngôn ngữ -->
-                <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Ngôn ngữ hỗ trợ</label>
-                    <div class="flex flex-wrap gap-1.5" id="filter-lang">
-                        <button data-value="all" class="filter-pill active px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs">Mọi ngôn ngữ</button>
-                        <button data-value="Tiếng Việt" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Tiếng Việt</button>
-                        <button data-value="Tiếng Anh" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Tiếng Anh</button>
-                        <button data-value="Tiếng Nhật" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Tiếng Nhật</button>
-                    </div>
-                </div>
-
-                <!-- Filter 3: Kiểu dựng -->
-                <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Kiểu dựng hình</label>
-                    <div class="flex flex-wrap gap-1.5" id="filter-style">
-                        <button data-value="all" class="filter-pill active px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs">Mọi kiểu dựng</button>
-                        <button data-value="2D thuần" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">2D thuần</button>
-                        <button data-value="2D + ảnh AI" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">2D + ảnh AI</button>
-                        <button data-value="3D" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">3D</button>
-                    </div>
-                </div>
+    <!-- Main Content: Chỉ mục Plugins / Skills với 1 thẻ Hoạt Hình Lịch Sử -->
+    <main id="plugins-section" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Plugins / Skills</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Hiển thị <strong class="text-slate-900 dark:text-white font-bold">1</strong> plugin</p>
             </div>
         </div>
 
         <!-- Plugins Grid -->
         <div id="plugins-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Cards rendered dynamically by JavaScript -->
+            <!-- Card Hoạt Hình Lịch Sử rendered dynamically by JavaScript -->
         </div>
-
-        <!-- Empty State (Hidden by default) -->
-        <div id="empty-state" class="hidden text-center py-16 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-400">
-                <i data-lucide="search-x" class="w-7 h-7"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Không tìm thấy plugin phù hợp</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
-                Không có plugin nào khớp với từ khóa hoặc bộ lọc hiện tại. Bạn hãy thử đổi từ khóa hoặc đặt lại bộ lọc nhé.
-            </p>
-            <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
-                Xem tất cả Plugins
-            </button>
-        </div>
-
-        <!-- Quick Workflow Guide Banner -->
-        <section id="quick-guide" class="mt-16 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-10 border border-slate-800 shadow-xl relative overflow-hidden">
-            <div class="absolute -right-20 -bottom-20 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="relative z-10">
-                <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Quy trình chuẩn H2Dev</span>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Cách tạo video tự động chỉ với 3 bước</h2>
-                    </div>
-                    <p class="text-sm text-slate-400 max-w-md">
-                        Tất cả các plugin đều tích hợp trực tiếp vào môi trường Claude Cowork, không cần biết lập trình hay dựng phim phức tạp.
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    <!-- Step 1 -->
-                    <div class="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-xs">
-                        <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 font-mono font-bold flex items-center justify-center mb-4 border border-blue-500/30">01</div>
-                        <h3 class="font-bold text-base mb-1.5">Gõ lệnh tạo kịch bản</h3>
-                        <p class="text-sm text-slate-300 leading-relaxed">
-                            Chạy lệnh <code class="text-blue-300 bg-blue-950/80 px-1.5 py-0.5 rounded font-mono text-xs">/kich-ban-...</code> kèm chủ đề. AI tự động nghiên cứu dữ liệu, chia phân cảnh và viết lời thoại cuốn hút.
-                        </p>
-                    </div>
-                    <!-- Step 2 -->
-                    <div class="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-xs">
-                        <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 font-mono font-bold flex items-center justify-center mb-4 border border-indigo-500/30">02</div>
-                        <h3 class="font-bold text-base mb-1.5">Tạo file giọng đọc (Voice)</h3>
-                        <p class="text-sm text-slate-300 leading-relaxed">
-                            Đưa file thoại đã tách sẵn vào ElevenLabs, Vbee hoặc TTS yêu thích để xuất file <code class="text-indigo-300 bg-indigo-950/80 px-1.5 py-0.5 rounded font-mono text-xs">voice.mp3</code> bỏ vào thư mục dự án.
-                        </p>
-                    </div>
-                    <!-- Step 3 -->
-                    <div class="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-xs">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 font-mono font-bold flex items-center justify-center mb-4 border border-emerald-500/30">03</div>
-                        <h3 class="font-bold text-base mb-1.5">Gõ lệnh render Video</h3>
-                        <p class="text-sm text-slate-300 leading-relaxed">
-                            Chạy <code class="text-emerald-300 bg-emerald-950/80 px-1.5 py-0.5 rounded font-mono text-xs">/lam-video-...</code>. Hệ thống tự khớp nhịp từng giây, vẽ chuyển động, trộn SFX và xuất MP4 1080p.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
     </main>
-
-    <!-- Footer -->
-    <footer id="footer-community" class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div class="md:col-span-2">
-                    <div class="flex items-center gap-2.5 mb-3">
-                        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">
-                            <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        </div>
-                        <span class="font-extrabold text-lg text-slate-900 dark:text-white">H2Dev<span class="text-blue-600">.ai.vn</span></span>
-                    </div>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed mb-4">
-                        Nền tảng cung cấp bộ kỹ năng (Skills) và công cụ tự động hóa quy trình sản xuất video sáng tạo trên Claude & AI. Giúp nhà sáng tạo nội dung nhân bản hiệu suất gấp 10 lần.
-                    </p>
-                    <div class="flex items-center gap-3">
-                        <button onclick="showToast('Đã sao chép link cộng đồng Discord/Zalo!')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2 transition-colors">
-                            <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
-                            Cộng đồng Zalo / Discord
-                        </button>
-                        <button onclick="openNotifyModal()" class="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-2 transition-colors">
-                            <i data-lucide="mail" class="w-4 h-4"></i>
-                            Liên hệ hỗ trợ
-                        </button>
-                    </div>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Tài nguyên nhanh</h4>
-                    <ul class="space-y-2 text-sm text-slate-500 dark:text-slate-400">
-                        <li><a href="#plugins-section" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Danh sách Plugins</a></li>
-                        <li><a href="#quick-guide" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Hướng dẫn cài đặt Cowork</a></li>
-                        <li><button onclick="showToast('Tài liệu chuẩn hóa âm thanh -14 LUFS đang mở...')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Chuẩn xuất file & Âm thanh</button></li>
-                        <li><button onclick="showToast('Đang kiểm tra phiên bản Engine mới nhất: v2.6.4')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Nhật ký cập nhật (Changelog)</button></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Yêu cầu hệ thống</h4>
-                    <ul class="space-y-2 text-sm text-slate-500 dark:text-slate-400">
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i> Claude Pro / Max</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i> Windows 10/11 hoặc macOS</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i> Node.js & FFmpeg tự động</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i> Hỗ trợ GPU tăng tốc render</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-                <p>© 2026 H2Dev AI Studio. Mô phỏng giao diện danh mục AI Video Plugins.</p>
-                <p>Thiết kế tối ưu cho nhà sáng tạo nội dung YouTube, TikTok & Reels.</p>
-            </div>
-        </div>
-    </footer>
 
     <!-- ===================================================================== -->
     <!-- MODAL 1: PLUGIN DETAIL MODAL ("Xem chi tiết")                         -->
     <!-- ===================================================================== -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="detail-modal-title" role="dialog" aria-modal="true">
-        <!-- Backdrop -->
         <div onclick="closeDetailModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity"></div>
 
-        <!-- Modal Panel -->
         <div class="relative min-h-screen flex items-center justify-center p-3 sm:p-6">
             <div class="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-8">
                 
                 <!-- Top Banner & Close Button -->
-                <div id="detail-header-banner" class="relative p-6 sm:p-8 text-white bg-gradient-to-r from-blue-600 to-indigo-700">
+                <div id="detail-header-banner" class="relative p-6 sm:p-8 text-white bg-gradient-to-r from-amber-600 via-red-700 to-stone-900">
                     <button onclick="closeDetailModal()" aria-label="Đóng" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center transition-colors">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
@@ -402,8 +133,8 @@
                         <span id="detail-lang-tag" class="px-2.5 py-1 rounded-full text-xs font-medium bg-black/25">Tiếng Việt</span>
                     </div>
 
-                    <h2 id="detail-modal-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Tên Plugin</h2>
-                    <p id="detail-modal-subtitle" class="text-sm sm:text-base text-white/85 max-w-2xl leading-relaxed">Mô tả chi tiết plugin</p>
+                    <h2 id="detail-modal-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Hoạt Hình Lịch Sử</h2>
+                    <p id="detail-modal-subtitle" class="text-sm sm:text-base text-white/85 max-w-2xl leading-relaxed"></p>
                 </div>
 
                 <!-- Scrollable Content Body -->
@@ -417,9 +148,7 @@
                             </span>
                             Gồm 2 lệnh thực thi
                         </h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="detail-commands-box">
-                            <!-- Commands injected dynamically -->
-                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="detail-commands-box"></div>
                     </div>
 
                     <!-- Section 2: Video làm ra -->
@@ -430,9 +159,7 @@
                             </span>
                             Video làm ra
                         </h3>
-                        <ul id="detail-video-specs" class="space-y-2 text-slate-600 dark:text-slate-300">
-                            <!-- Specs injected dynamically -->
-                        </ul>
+                        <ul id="detail-video-specs" class="space-y-2 text-slate-600 dark:text-slate-300"></ul>
                     </div>
 
                     <!-- Section 3: Cách dùng (3 bước) -->
@@ -443,33 +170,25 @@
                             </span>
                             Cách dùng (Quy trình 3 bước)
                         </h3>
-                        <div id="detail-steps" class="space-y-2.5">
-                            <!-- Steps injected dynamically -->
-                        </div>
+                        <div id="detail-steps" class="space-y-2.5"></div>
                     </div>
 
-                    <!-- Section 4 & 5: Bạn nhận được & Cần chuẩn bị (2 Columns) -->
+                    <!-- Section 4 & 5: Bạn nhận được & Cần chuẩn bị -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <!-- Bạn nhận được -->
                         <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
                             <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
                                 <i data-lucide="package-check" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
                                 Bạn nhận được
                             </h4>
-                            <ul id="detail-deliverables" class="space-y-2 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
-                                <!-- Deliverables injected dynamically -->
-                            </ul>
+                            <ul id="detail-deliverables" class="space-y-2 text-slate-600 dark:text-slate-300 text-xs sm:text-sm"></ul>
                         </div>
 
-                        <!-- Cần chuẩn bị -->
                         <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
                             <h4 class="font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
                                 <i data-lucide="wrench" class="w-4 h-4 text-amber-500"></i>
                                 Cần chuẩn bị
                             </h4>
-                            <ul id="detail-requirements" class="space-y-2 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
-                                <!-- Requirements injected dynamically -->
-                            </ul>
+                            <ul id="detail-requirements" class="space-y-2 text-slate-600 dark:text-slate-300 text-xs sm:text-sm"></ul>
                         </div>
                     </div>
 
@@ -481,7 +200,6 @@
                             <p id="detail-tech-note" class="text-xs sm:text-sm text-amber-800 dark:text-amber-200/90 leading-relaxed"></p>
                         </div>
                     </div>
-
                 </div>
 
                 <!-- Sticky Footer Actions -->
@@ -492,7 +210,7 @@
                     </button>
                     <button id="detail-install-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition-all active:scale-95">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Tải / Nhận Plugin</span>
+                        <span>Nhận Plugin (VIP)</span>
                     </button>
                 </div>
             </div>
@@ -515,25 +233,23 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
                             Preview 1080p
                         </span>
-                        <h3 id="demo-modal-title" class="font-bold text-base sm:text-lg truncate">Demo Plugin</h3>
+                        <h3 id="demo-modal-title" class="font-bold text-base sm:text-lg truncate">Demo: Hoạt Hình Lịch Sử</h3>
                     </div>
                     <button onclick="closeDemoModal()" class="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
 
-                <!-- Interactive Canvas Viewport (16:9 Aspect Ratio) -->
+                <!-- Interactive Canvas Viewport -->
                 <div class="relative w-full aspect-video bg-slate-950 overflow-hidden select-none">
                     <canvas id="demo-canvas" class="w-full h-full block"></canvas>
 
-                    <!-- Overlay Subtitle / Script Caption -->
                     <div class="absolute bottom-14 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl text-center pointer-events-none">
                         <div id="demo-subtitle-box" class="inline-block px-4 py-2 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 text-white font-semibold text-xs sm:text-base shadow-lg transition-all">
                             Đang khởi tạo khung hình mẫu...
                         </div>
                     </div>
 
-                    <!-- Audio / Tech HUD Badge -->
                     <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs border border-white/10 text-[11px] font-mono text-emerald-400 flex items-center gap-2">
                         <span>1920x1080 • 60FPS</span>
                         <span class="text-slate-500">|</span>
@@ -544,13 +260,11 @@
                         Cảnh 1 / 4
                     </div>
 
-                    <!-- Bottom Player Controls -->
                     <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-4 py-3 flex items-center gap-3">
                         <button id="demo-play-pause" onclick="toggleDemoPlay()" class="w-8 h-8 rounded-lg bg-white text-slate-900 flex items-center justify-center hover:bg-blue-50 transition-colors shrink-0">
                             <i id="demo-play-icon" data-lucide="pause" class="w-4 h-4"></i>
                         </button>
 
-                        <!-- Timeline Progress Bar -->
                         <div class="flex-1 h-1.5 bg-white/20 rounded-full overflow-hidden cursor-pointer" onclick="scrubDemo(event)">
                             <div id="demo-progress-bar" class="h-full bg-blue-500 w-0 transition-all duration-75"></div>
                         </div>
@@ -578,351 +292,48 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 3: NOTIFY ME MODAL ("Báo tôi khi có plugin mới")               -->
-    <!-- ===================================================================== -->
-    <div id="notify-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
-        <div onclick="closeNotifyModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
-        <div class="relative min-h-screen flex items-center justify-center p-4">
-            <div class="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl">
-                <button onclick="closeNotifyModal()" class="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-
-                <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4">
-                    <i data-lucide="bell-ring" class="w-6 h-6"></i>
-                </div>
-
-                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mb-1.5">Nhận thông báo Plugin mới</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mb-5 leading-relaxed">
-                    Mỗi tuần H2Dev đều cập nhật thêm các Skill làm video tự động mới (Tài chính, Truyện trinh thám, Tin tức...). Đăng ký để nhận ưu đãi sớm nhất!
-                </p>
-
-                <form onsubmit="handleNotifySubmit(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email hoặc Số Zalo của bạn</label>
-                        <input type="text" id="notify-contact" required placeholder="vidu@gmail.com hoặc 0912345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Chủ đề video bạn quan tâm nhất</label>
-                        <select id="notify-topic" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="Lịch sử & Địa chính trị">Lịch sử & Địa chính trị</option>
-                            <option value="Khoa học & Giải thích 2D/3D">Khoa học & Giải thích 2D/3D</option>
-                            <option value="Kỳ án, Tâm linh & Xếp hạng">Kỳ án, Tâm linh & Xếp hạng</option>
-                            <option value="POV & Phim ngắn tương tác">POV & Phim ngắn tương tác</option>
-                            <option value="Tất cả các thể loại mới">Tất cả các thể loại mới</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all active:scale-95">
-                        Đăng ký nhận thông báo
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- JavaScript Logic & Plugin Data -->
+    <!-- JavaScript Logic & Single Plugin Data -->
     <script>
-        // =====================================================================
-        // 1. DỮ LIỆU ĐẦY ĐỦ 8 PLUGINS LÀM VIDEO AI
-        // =====================================================================
-        const PLUGINS_DATA = [
-            {
-                id: 'hoathinhsu',
-                title: 'Hoạt Hình Lịch Sử',
-                tier: 'VIP',
-                languages: ['Tiếng Việt'],
-                style: '2D + ảnh AI',
-                shortDesc: 'Nhân vật chibi đầu hạt đậu biểu cảm, bản đồ sống động theo chiến dịch, quả cầu quốc gia (Countryballs) kết hợp nhạc nền & SFX chiến trường hào hùng.',
-                cmdScript: '/kich-ban-hoathinhsu',
-                cmdVideo: '/lam-video-hoathinhsu',
-                gradient: 'from-amber-600 via-red-700 to-stone-900',
-                accentColor: '#f59e0b',
-                demoType: 'history',
-                videoSpecs: [
-                    'Độ phân giải Full HD 1080p (1920x1080) 60fps mượt mà, tỷ lệ chuẩn YouTube hoặc Shorts.',
-                    'Nhân vật Chibi đầu hạt đậu tự động đổi biểu cảm (tức giận, bất ngờ, hào hứng) theo ngữ điệu lời thoại.',
-                    'Bản đồ chiến thuật tự động zoom, vẽ mũi tên tiến quân, ranh giới lãnh thổ và hiệu ứng khói lửa.',
-                    'Hệ thống âm thanh 3 lớp: Voice chính + Nhạc nền sử thi + SFX tiếng trống trận, gươm giáo, cân bằng chuẩn -14 LUFS.'
-                ],
-                steps: [
-                    { title: 'Gõ lệnh tạo kịch bản', desc: 'Nhập /kich-ban-hoathinhsu "Trận Bạch Đằng 938" để AI chia hồi, viết lời dẫn hài hước nhưng chuẩn xác lịch sử.' },
-                    { title: 'Tạo voice đọc truyền cảm', desc: 'Dùng file script_voice.txt xuất ra để tạo giọng đọc nam trầm hoặc trẻ trung, lưu thành voice.mp3.' },
-                    { title: 'Gõ lệnh dựng phim tự động', desc: 'Chạy /lam-video-hoathinhsu để hệ thống sinh ảnh AI bối cảnh, ghép nhân vật chibi và xuất video hoàn chỉnh.' }
-                ],
-                deliverables: [
-                    'Kịch bản phân cảnh chi tiết + file text tối ưu ngắt nghỉ cho TTS.',
-                    'Video thành phẩm MP4 1080p đã trộn sẵn nhạc nền & hiệu ứng âm thanh.',
-                    'Bộ SEO YouTube: 10 tiêu đề giật tít, mô tả chuẩn từ khóa, bộ tag & prompt vẽ Thumbnail.'
-                ],
-                requirements: [
-                    'Tài khoản Claude Pro hoặc Max (bật chế độ Cowork).',
-                    'Thư mục dự án trống trên máy tính (Windows/macOS).',
-                    'Tài khoản tạo giọng đọc AI (ElevenLabs, Vbee hoặc FPT.AI).',
-                    'Card đồ họa rời (tùy chọn, giúp tăng tốc render gấp 3 lần).'
-                ],
-                techNote: 'Plugin tự động kiểm tra bản quyền nhạc nền và giới hạn thời gian tĩnh của bản đồ dưới 3 giây để đảm bảo tỷ lệ giữ chân người xem (Audience Retention) trên 65%.'
-            },
-            {
-                id: 'pov-vietnam',
-                title: 'POV – Phim Ngắn Bạn Chọn',
-                tier: 'VIP',
-                languages: ['Tiếng Việt'],
-                style: '3D',
-                shortDesc: 'Trải nghiệm góc nhìn thứ nhất nhập vai chân thực với 16 bối cảnh đặc trưng Việt Nam, thẻ lựa chọn tương tác A/B và bảng kết quả bình chọn cuối video.',
-                cmdScript: '/kich-ban-pov',
-                cmdVideo: '/lam-video-pov',
-                gradient: 'from-emerald-600 via-teal-700 to-slate-900',
-                accentColor: '#10b981',
-                demoType: 'pov',
-                videoSpecs: [
-                    'Góc nhìn thứ nhất (First-Person POV) với hiệu ứng rung camera theo nhịp bước chân và chuyển động đầu.',
-                    'Tích hợp sẵn thư viện 16 bối cảnh 3D Việt Nam: Hẻm nhỏ Sài Gòn, phố cổ Hà Nội, quán trà đá, lớp học, chung cư cũ...',
-                    'Hiển thị thẻ lựa chọn tương tác (Chọn A hay B) kèm đồng hồ đếm ngược 5 giây kích thích bình luận.',
-                    'Âm thanh không gian 3D (Spatial SFX): tiếng xe máy, tiếng rao, tiếng mưa rơi chuẩn -14 LUFS.'
-                ],
-                steps: [
-                    { title: 'Gõ lệnh kịch bản phân nhánh', desc: 'Chạy /kich-ban-pov kèm tình huống (VD: "Bạn tỉnh dậy năm 2005 với 50 nghìn trong túi").' },
-                    { title: 'Thu âm lời thoại nội tâm', desc: 'Tạo giọng đọc ngôi thứ nhất mang cảm xúc hồi hộp hoặc hài hước, xuất file voice.mp3.' },
-                    { title: 'Render không gian 3D & UI lựa chọn', desc: 'Gõ /lam-video-pov để tự động dựng các cảnh quay 3D, chèn thẻ lựa chọn và bảng thống kê % người chọn.' }
-                ],
-                deliverables: [
-                    'Kịch bản rẽ nhánh 2-3 kết cục khác nhau giữ chân người xem cày lại video.',
-                    'Video MP4 1080p dọc (9:16) hoặc ngang (16:9) sắc nét.',
-                    'Gói 10 tiêu đề khơi gợi tò mò + câu hỏi ghim bình luận tăng tương tác.'
-                ],
-                requirements: [
-                    'Tài khoản Claude Pro/Max chế độ Cowork.',
-                    'Thư mục làm việc cục bộ có tối thiểu 5GB trống.',
-                    'Công cụ tạo voice tiếng Việt tự nhiên.'
-                ],
-                techNote: 'Hỗ trợ xuất cả định dạng dọc 9:16 cho TikTok/Reels/Shorts với vùng an toàn (Safe Zone) tự động tránh bị che bởi nút like và mô tả.'
-            },
-            {
-                id: 'neuban-khoahoc',
-                title: 'Nếu Bạn – Khoa Học Điện Ảnh',
-                tier: 'Giới hạn',
-                languages: ['Tiếng Việt'],
-                style: '2D thuần',
-                shortDesc: 'Giải thích giả thuyết khoa học dạng What If với khung hình điện ảnh hoàng hôn, nhân vật người que mặc hoodie đỏ cam đặc trưng, 100% vẽ bằng code.',
-                cmdScript: '/kich-ban-nguechngoac',
-                cmdVideo: '/lam-video-nguechngoac',
-                gradient: 'from-orange-500 via-rose-600 to-purple-950',
-                accentColor: '#f97316',
-                demoType: 'cinema2d',
-                videoSpecs: [
-                    '100% đồ họa vector và hiệu ứng ánh sáng điện ảnh được vẽ trực tiếp bằng code (không phụ thuộc ảnh AI bên ngoài).',
-                    'Nhân vật biểu tượng: Người que tối giản mặc áo hoodie đỏ cam với vật lý chuyển động mượt mà (ragdoll & spring).',
-                    'Tông màu hoàng hôn chiều tà (Golden Hour & Cinematic Rim Light) tạo chiều sâu nghệ thuật cao.',
-                    'Nhạc nền ambient điện tử kết hợp SFX khoa học viễn tưởng chuẩn -14 LUFS.'
-                ],
-                steps: [
-                    { title: 'Lên ý tưởng giả định độc lạ', desc: 'Nhập /kich-ban-nguechngoac "Nếu bạn rơi vào hố đen nhưng vẫn sống sót".' },
-                    { title: 'Xuất file giọng đọc kể chuyện', desc: 'Tạo file voice.mp3 với nhịp độ dồn dập, cuốn hút theo từng mốc thời gian.' },
-                    { title: 'Biên dịch hoạt họa bằng code', desc: 'Chạy /lam-video-nguechngoac để engine tự vẽ từng khung hình 60fps và đồng bộ khẩu hình.' }
-                ],
-                deliverables: [
-                    'Kịch bản khoa học chuẩn xác nhưng diễn giải bình dân, dễ hiểu.',
-                    'Video MP4 1080p 60fps siêu nét không vỡ hạt dù phóng to.',
-                    'Thumbnail phong cách điện ảnh tối giản + 10 tiêu đề viral.'
-                ],
-                requirements: [
-                    'Claude Pro/Max chế độ Cowork.',
-                    'Không cần GPU mạnh (render bằng CPU/Canvas cực nhẹ và nhanh).'
-                ],
-                techNote: 'Phiên bản Giới hạn mở đăng ký theo từng đợt để đảm bảo chất lượng hỗ trợ. Nhờ 100% vẽ bằng code nên tốc độ xuất video nhanh gấp 4 lần kiểu ghép ảnh.'
-            },
-            {
-                id: 'giaitoan-banchat',
-                title: 'Giải Toán – Bản Chất Toán Học',
-                tier: 'VIP',
-                languages: ['Tiếng Việt'],
-                style: '2D thuần',
-                shortDesc: 'Phong cách trực quan hóa toán học đỉnh cao trên nền xanh navy chuyển động, 29 bối cảnh đồ thị, xoắn ốc Fibonacci, hình học 100% vẽ bằng code.',
-                cmdScript: '/kich-ban-giaitoan',
-                cmdVideo: '/lam-video-giaitoan',
-                gradient: 'from-blue-700 via-indigo-900 to-slate-950',
-                accentColor: '#38bdf8',
-                demoType: 'math',
-                videoSpecs: [
-                    'Nền xanh navy sâu thẳm kèm lưới tọa độ chuyển động mượt mà (lấy cảm hứng từ 3Blue1Brown).',
-                    'Tích hợp 29 bối cảnh toán học: Đồ thị hàm số biến thiên, xoắn ốc vàng Fibonacci, vector không gian, xác suất thống kê.',
-                    'Công thức LaTeX tự động biến hình (Morphing) từng bước chứng minh theo đúng giọng giảng bài.',
-                    'Âm thanh tinh tế, tiếng viết phấn/bút kỹ thuật số êm tai chuẩn -14 LUFS.'
-                ],
-                steps: [
-                    { title: 'Gõ lệnh bài toán hoặc định lý', desc: 'Dùng /kich-ban-giaitoan "Tại sao số Pi lại xuất hiện ở khắp mọi nơi?" để AI xây dựng lộ trình trực quan.' },
-                    { title: 'Tạo giọng giảng sư phạm', desc: 'Tạo file voice.mp3 rõ ràng, rành mạch từ bản thoại đã được đánh dấu điểm nhấn công thức.' },
-                    { title: 'Chạy lệnh vẽ đồ thị tự động', desc: 'Gõ /lam-video-giaitoan để hệ thống tự tính toán tọa độ hình học và render video 1080p.' }
-                ],
-                deliverables: [
-                    'Kịch bản sư phạm phân tích từ gốc rễ bản chất vấn đề.',
-                    'Video MP4 1080p sắc nét tuyệt đối cho các đường nét hình học.',
-                    'Bộ tiêu đề giáo dục thu hút + mô tả kèm mốc thời gian (Chapters).'
-                ],
-                requirements: [
-                    'Tài khoản Claude Pro/Max chế độ Cowork.',
-                    'Thư mục dự án cục bộ & công cụ TTS.'
-                ],
-                techNote: 'Engine tự động căn chỉnh tỷ lệ khung hình để các công thức toán học và đồ thị không bao giờ bị tràn lề hay chồng chéo chữ.'
-            },
-            {
-                id: 'xephang-maquy',
-                title: 'Xếp Hạng Ma Quỷ & Kỳ Án',
-                tier: 'VIP',
-                languages: ['Tiếng Việt'],
-                style: '2D + ảnh AI',
-                shortDesc: 'Giao diện bảng gỗ xếp hạng huyền bí, tự động tạo hình thực thể tâm linh theo mô tả dân gian, cơ chế kiểm nhịp tự động không đứng hình quá 3.5 giây.',
-                cmdScript: '/kich-ban-ranhvo',
-                cmdVideo: '/lam-video-ranhvo',
-                gradient: 'from-red-900 via-stone-900 to-black',
-                accentColor: '#ef4444',
-                demoType: 'horror',
-                videoSpecs: [
-                    'Hệ thống bảng gỗ xếp hạng (Tier List / Top 10) với hiệu ứng đóng dấu sáp đỏ và lật thẻ kịch tính.',
-                    'Tự động sinh tranh minh họa kinh dị nghệ thuật theo đúng truyền thuyết dân gian Á Đông / Thế giới.',
-                    'Thuật toán kiểm nhịp thông minh: Cam kết không có khung hình nào đứng yên quá 3.5 giây (tự động pan, zoom, rung lắc, sương mù).',
-                    'Nhạc nền rùng rợn, tiếng gió rít, tiếng nhịp tim chuẩn -14 LUFS.'
-                ],
-                steps: [
-                    { title: 'Tạo kịch bản xếp hạng kỳ bí', desc: 'Chạy /kich-ban-ranhvo "Top 7 thực thể bí ẩn trong truyền thuyết đường phố Việt Nam".' },
-                    { title: 'Thu âm giọng kể chuyện đêm khuya', desc: 'Tạo file voice.mp3 tông trầm, chậm rãi tạo không khí hồi hộp.' },
-                    { title: 'Dựng video & kiểm nhịp tự động', desc: 'Gõ /lam-video-ranhvo để AI vẽ minh họa, gắn lên bảng xếp hạng và chèn hiệu ứng chuyển cảnh.' }
-                ],
-                deliverables: [
-                    'Kịch bản xếp hạng từ mức độ nhẹ đến rùng rợn nhất giữ người xem đến top 1.',
-                    'Video MP4 1080p kèm hiệu ứng hạt bụi, sương mù điện ảnh.',
-                    '10 tiêu đề kích thích trí tò mò + ý tưởng thumbnail độ tương phản cao.'
-                ],
-                requirements: [
-                    'Tài khoản Claude Pro/Max chế độ Cowork.',
-                    'Thư mục dự án & công cụ tạo giọng đọc.'
-                ],
-                techNote: 'Các hình ảnh tạo ra đã được tinh chỉnh prompt theo phong cách tranh minh họa truyện trinh thám/kỳ bí, tránh vi phạm chính sách cộng đồng của YouTube.'
-            },
-            {
-                id: 'whatif-free',
-                title: 'What If – Giả Định Khoa Học',
-                tier: 'Miễn phí',
-                languages: ['Tiếng Anh', 'Tiếng Việt'],
-                style: '2D thuần',
-                shortDesc: 'Plugin khởi đầu miễn phí giúp tạo nhanh các video giải thích giả định viral, minh họa vector tự động song ngữ Anh - Việt, xuất MP4 siêu tốc.',
-                cmdScript: '/kich-ban-whatif',
-                cmdVideo: '/lam-video-2d',
-                gradient: 'from-cyan-600 via-blue-600 to-indigo-800',
-                accentColor: '#06b6d4',
-                demoType: 'whatif',
-                videoSpecs: [
-                    'Hỗ trợ song ngữ Anh - Việt mượt mà, phù hợp làm kênh thị trường Mỹ/Global hoặc Việt Nam.',
-                    'Thư viện hơn 500 biểu tượng vector khoa học, hành tinh, cơ thể người tự động lắp ghép theo từ khóa.',
-                    'Hiệu ứng chuyển cảnh mượt mà, chữ nổi bật (Dynamic Captions) theo từng câu nói.',
-                    'Nhạc nền sôi động, chuẩn âm lượng -14 LUFS.'
-                ],
-                steps: [
-                    { title: 'Gõ lệnh kịch bản song ngữ', desc: 'Nhập /kich-ban-whatif "What if Earth stopped spinning for 5 seconds?" (hoặc tiếng Việt).' },
-                    { title: 'Tạo file voice tương ứng', desc: 'Xuất file voice.mp3 bằng giọng đọc tiếng Anh hoặc tiếng Việt.' },
-                    { title: 'Xuất video 2D tự động', desc: 'Chạy /lam-video-2d để nhận ngay video MP4 1080p hoàn chỉnh chỉ sau vài phút.' }
-                ],
-                deliverables: [
-                    'Kịch bản chuẩn cấu trúc Hook - Twist - Climax.',
-                    'Video MP4 1080p không dính watermark.',
-                    'Bộ từ khóa SEO, tiêu đề & mô tả sẵn sàng đăng tải.'
-                ],
-                requirements: [
-                    'Tài khoản Claude (hỗ trợ cả bản tiêu chuẩn và Pro/Max).',
-                    'Thư mục dự án trên máy tính.'
-                ],
-                techNote: 'Hoàn toàn miễn phí 100% để bạn trải nghiệm quy trình làm video tự động của H2Dev trước khi nâng cấp lên các gói chuyên sâu.'
-            },
-            {
-                id: 'phatminh-3d',
-                title: 'Bạn Đã Phát Minh – Công Trình 3D',
-                tier: 'VIP',
-                languages: ['Tiếng Việt', 'Tiếng Nhật'],
-                style: '3D',
-                shortDesc: 'Mô phỏng mặt cắt 3D trực quan cơ chế hoạt động bên trong của các phát minh vĩ đại, động cơ, kiến trúc cổ đại và công nghệ tương lai.',
-                cmdScript: '/kich-ban-phatminh',
-                cmdVideo: '/lam-video-phatminh',
-                gradient: 'from-violet-600 via-purple-700 to-slate-900',
-                accentColor: '#a855f7',
-                demoType: 'invention3d',
-                videoSpecs: [
-                    'Mô hình 3D xoay 360 độ kết hợp chế độ nhìn xuyên thấu (X-Ray / Cutaway) bóc tách từng bánh răng, linh kiện.',
-                    'Hỗ trợ xuất bản song ngữ Tiếng Việt và Tiếng Nhật (tối ưu cho thị trường YouTube Nhật Bản CPM cực cao).',
-                    'Chú thích kỹ thuật 3D (Callout labels) tự động chỉ vào từng bộ phận khi lời thoại nhắc tới.',
-                    'Âm thanh cơ khí, tiếng động cơ, tiếng lắp ráp tinh xảo chuẩn -14 LUFS.'
-                ],
-                steps: [
-                    { title: 'Chọn phát minh cần giải mã', desc: 'Gõ /kich-ban-phatminh "Động cơ hơi nước hoạt động như thế nào?" kèm ngôn ngữ VI hoặc JP.' },
-                    { title: 'Tạo file thuyết minh kỹ thuật', desc: 'Xuất file voice.mp3 với giọng đọc chuyên gia công nghệ.' },
-                    { title: 'Render mô phỏng 3D', desc: 'Chạy /lam-video-phatminh để dựng chuyển động cơ học 3D và xuất file MP4 1080p.' }
-                ],
-                deliverables: [
-                    'Kịch bản giải thích cơ chế vật lý/kỹ thuật mạch lạc, lôi cuốn.',
-                    'Video 3D MP4 1080p 60fps chuyên nghiệp như kênh tài liệu Discovery.',
-                    'Trọn bộ SEO tiếng Việt / tiếng Nhật + 10 tiêu đề gợi mở.'
-                ],
-                requirements: [
-                    'Tài khoản Claude Pro/Max chế độ Cowork.',
-                    'Khuyến nghị có GPU rời để render ánh sáng 3D nhanh nhất.'
-                ],
-                techNote: 'Tích hợp sẵn từ điển thuật ngữ kỹ thuật Nhật - Việt chuẩn xác giúp làm kênh ngoại (Japan niche) dễ dàng.'
-            },
-            {
-                id: 'xephang-dongvat',
-                title: 'Xếp Hạng Động Vật – Sinh Tồn Tiền Sử',
-                tier: 'Giới hạn',
-                languages: ['Tiếng Việt', 'Tiếng Anh'],
-                style: '2D + ảnh AI',
-                shortDesc: 'So sánh kích thước thực tế với con người, lực cắn, tốc độ và sức mạnh của các loài sinh vật tiền sử & đại dương bằng biểu đồ trực quan.',
-                cmdScript: '/kich-ban-xephang',
-                cmdVideo: '/lam-video-xephang',
-                gradient: 'from-emerald-700 via-lime-800 to-stone-900',
-                accentColor: '#84cc16',
-                demoType: 'animals',
-                videoSpecs: [
-                    'Thước đo so sánh kích thước trực quan: Đặt sinh vật cạnh bóng người chuẩn 1m75 hoặc xe buýt 2 tầng.',
-                    'Biểu đồ thông số chạy số động (Animated Stats): Lực cắn (PSI), cân nặng (Tấn), tốc độ tối đa (km/h).',
-                    'Ảnh phục dựng sinh vật tiền sử độ chi tiết cao kết hợp hiệu ứng chuyển động cơ thể 2.5D.',
-                    'Tiếng gầm rú chân thực, âm thanh thiên nhiên hoang dã chuẩn -14 LUFS.'
-                ],
-                steps: [
-                    { title: 'Tạo kịch bản so sánh sinh vật', desc: 'Gõ /kich-ban-xephang "Những quái vật đại dương kỷ Phấn Trắng đáng sợ hơn Megalodon".' },
-                    { title: 'Tạo giọng đọc khám phá thiên nhiên', desc: 'Xuất file voice.mp3 theo phong cách phim tài liệu thế giới động vật.' },
-                    { title: 'Xuất video biểu đồ so sánh', desc: 'Chạy /lam-video-xephang để hệ thống tự dựng thước đo tỷ lệ và xuất MP4 1080p.' }
-                ],
-                deliverables: [
-                    'Kịch bản giàu số liệu khoa học được kiểm chứng.',
-                    'Video MP4 1080p với hiệu ứng thanh chỉ số chạy mượt mà.',
-                    'Bộ 10 tiêu đề & gợi ý thumbnail so sánh kích thước khổng lồ.'
-                ],
-                requirements: [
-                    'Tài khoản Claude Pro/Max chế độ Cowork.',
-                    'Thư mục làm việc & công cụ TTS.'
-                ],
-                techNote: 'Tự động quy đổi đơn vị đo lường (m/ft, kg/lbs) linh hoạt khi bạn chọn xuất bản bằng Tiếng Việt hoặc Tiếng Anh.'
-            }
-        ];
-
-        // =====================================================================
-        // 2. STATE QUẢN LÝ BỘ LỌC & GIAO DIỆN
-        // =====================================================================
-        let filterState = {
-            search: '',
-            tier: 'all',
-            lang: 'all',
-            style: 'all'
+        // Chỉ giữ lại duy nhất 1 plugin: Hoạt Hình Lịch Sử
+        const PLUGIN = {
+            id: 'hoathinhsu',
+            title: 'Hoạt Hình Lịch Sử',
+            tier: 'VIP',
+            languages: ['Tiếng Việt'],
+            style: '2D + ảnh AI',
+            shortDesc: 'Nhân vật chibi đầu hạt đậu biểu cảm, bản đồ sống động theo chiến dịch, quả cầu quốc gia (Countryballs) kết hợp nhạc nền & SFX chiến trường hào hùng.',
+            cmdScript: '/kich-ban-hoathinhsu',
+            cmdVideo: '/lam-video-hoathinhsu',
+            gradient: 'from-amber-600 via-red-700 to-stone-900',
+            accentColor: '#f59e0b',
+            videoSpecs: [
+                'Độ phân giải Full HD 1080p (1920x1080) 60fps mượt mà, tỷ lệ chuẩn YouTube hoặc Shorts.',
+                'Nhân vật Chibi đầu hạt đậu tự động đổi biểu cảm (tức giận, bất ngờ, hào hứng) theo ngữ điệu lời thoại.',
+                'Bản đồ chiến thuật tự động zoom, vẽ mũi tên tiến quân, ranh giới lãnh thổ và hiệu ứng khói lửa.',
+                'Hệ thống âm thanh 3 lớp: Voice chính + Nhạc nền sử thi + SFX tiếng trống trận, gươm giáo, cân bằng chuẩn -14 LUFS.'
+            ],
+            steps: [
+                { title: 'Gõ lệnh tạo kịch bản', desc: 'Nhập /kich-ban-hoathinhsu "Trận Bạch Đằng 938" để AI chia hồi, viết lời dẫn hài hước nhưng chuẩn xác lịch sử.' },
+                { title: 'Tạo voice đọc truyền cảm', desc: 'Dùng file script_voice.txt xuất ra để tạo giọng đọc nam trầm hoặc trẻ trung, lưu thành voice.mp3.' },
+                { title: 'Gõ lệnh dựng phim tự động', desc: 'Chạy /lam-video-hoathinhsu để hệ thống sinh ảnh AI bối cảnh, ghép nhân vật chibi và xuất video hoàn chỉnh.' }
+            ],
+            deliverables: [
+                'Kịch bản phân cảnh chi tiết + file text tối ưu ngắt nghỉ cho TTS.',
+                'Video thành phẩm MP4 1080p đã trộn sẵn nhạc nền & hiệu ứng âm thanh.',
+                'Bộ SEO YouTube: 10 tiêu đề giật tít, mô tả chuẩn từ khóa, bộ tag & prompt vẽ Thumbnail.'
+            ],
+            requirements: [
+                'Tài khoản Claude Pro hoặc Max (bật chế độ Cowork).',
+                'Thư mục dự án trống trên máy tính (Windows/macOS).',
+                'Tài khoản tạo giọng đọc AI (ElevenLabs, Vbee hoặc FPT.AI).',
+                'Card đồ họa rời (tùy chọn, giúp tăng tốc render gấp 3 lần).'
+            ],
+            techNote: 'Plugin tự động kiểm tra bản quyền nhạc nền và giới hạn thời gian tĩnh của bản đồ dưới 3 giây để đảm bảo tỷ lệ giữ chân người xem (Audience Retention) trên 65%.'
         };
 
-        let currentDetailPlugin = null;
-        let currentDemoPlugin = null;
-
-        // =====================================================================
-        // 3. KHỞI TẠO & RENDER DANH SÁCH CARDS
-        // =====================================================================
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
-            renderPluginsGrid();
+            renderSinglePluginCard();
             setupEventListeners();
             lucide.createIcons();
         });
@@ -937,249 +348,55 @@
         }
 
         function setupEventListeners() {
-            // Theme toggle
             document.getElementById('theme-toggle').addEventListener('click', () => {
                 const isDark = document.documentElement.classList.toggle('dark');
                 localStorage.setItem('h2dev-theme', isDark ? 'dark' : 'light');
             });
 
-            // Mobile menu
-            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-                document.getElementById('mobile-menu').classList.toggle('hidden');
-            });
-
-            // Search input
-            const searchInput = document.getElementById('search-input');
-            const clearSearchBtn = document.getElementById('clear-search');
-
-            searchInput.addEventListener('input', (e) => {
-                filterState.search = e.target.value.trim().toLowerCase();
-                clearSearchBtn.classList.toggle('hidden', filterState.search === '');
-                renderPluginsGrid();
-            });
-
-            clearSearchBtn.addEventListener('click', () => {
-                searchInput.value = '';
-                filterState.search = '';
-                clearSearchBtn.classList.add('hidden');
-                renderPluginsGrid();
-            });
-
-            // Filter Pills
-            setupFilterGroup('filter-tier', 'tier');
-            setupFilterGroup('filter-lang', 'lang');
-            setupFilterGroup('filter-style', 'style');
-
-            // ESC key to close modals
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     closeDetailModal();
                     closeDemoModal();
-                    closeNotifyModal();
                 }
             });
         }
 
-        function setupFilterGroup(containerId, stateKey) {
-            const container = document.getElementById(containerId);
-            const buttons = container.querySelectorAll('.filter-pill');
-
-            buttons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    // Reset styles in this group
-                    buttons.forEach(b => {
-                        b.classList.remove('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'shadow-xs');
-                        b.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200', 'dark:bg-slate-800', 'dark:text-slate-300', 'dark:hover:bg-slate-700');
-                    });
-
-                    // Activate clicked button
-                    btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200', 'dark:bg-slate-800', 'dark:text-slate-300', 'dark:hover:bg-slate-700');
-                    btn.classList.add('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'shadow-xs');
-
-                    filterState[stateKey] = btn.getAttribute('data-value');
-                    renderPluginsGrid();
-                });
-            });
-        }
-
-        function resetAllFilters() {
-            filterState = { search: '', tier: 'all', lang: 'all', style: 'all' };
-            document.getElementById('search-input').value = '';
-            document.getElementById('clear-search').classList.add('hidden');
-
-            ['filter-tier', 'filter-lang', 'filter-style'].forEach(groupId => {
-                const buttons = document.getElementById(groupId).querySelectorAll('.filter-pill');
-                buttons.forEach((b, idx) => {
-                    if (idx === 0) {
-                        b.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200', 'dark:bg-slate-800', 'dark:text-slate-300', 'dark:hover:bg-slate-700');
-                        b.classList.add('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'shadow-xs');
-                    } else {
-                        b.classList.remove('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'shadow-xs');
-                        b.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200', 'dark:bg-slate-800', 'dark:text-slate-300', 'dark:hover:bg-slate-700');
-                    }
-                });
-            });
-
-            renderPluginsGrid();
-        }
-
-        function getTierBadgeHTML(tier) {
-            if (tier === 'VIP') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400/95 text-slate-950 shadow-sm">
-                    <i data-lucide="crown" class="w-3 h-3 fill-slate-950"></i> VIP
-                </span>`;
-            }
-            if (tier === 'Miễn phí') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500 text-white shadow-sm">
-                    <i data-lucide="gift" class="w-3 h-3"></i> Miễn phí
-                </span>`;
-            }
-            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500 text-white shadow-sm">
-                <i data-lucide="flame" class="w-3 h-3"></i> Giới hạn
-            </span>`;
-        }
-
-        function getCardIllustrationSVG(demoType) {
-            switch (demoType) {
-                case 'history':
-                    return `<svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                        <circle cx="65" cy="65" r="24" fill="#fef3c7" stroke="#1e293b" stroke-width="3"/>
-                        <circle cx="58" cy="60" r="2.5" fill="#1e293b"/><circle cx="72" cy="60" r="2.5" fill="#1e293b"/>
-                        <path d="M58 72 Q65 77 72 72" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                        <path d="M45 48 L85 48 L75 34 L55 34 Z" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
-                        <path d="M110 75 Q145 35 185 55" stroke="#fbbf24" stroke-width="3" stroke-dasharray="5,4" fill="none"/>
-                        <polygon points="188,56 178,49 180,61" fill="#fbbf24"/>
-                        <circle cx="185" cy="78" r="16" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
-                        <polygon points="185,69 187,75 194,75 188,79 190,85 185,81 180,85 182,79 176,75 183,75" fill="#fde047"/>
-                    </svg>`;
-                case 'pov':
-                    return `<svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                        <rect x="24" y="18" width="192" height="84" rx="10" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
-                        <circle cx="120" cy="45" r="6" fill="none" stroke="#34d399" stroke-width="2"/>
-                        <rect x="38" y="68" width="76" height="24" rx="6" fill="rgba(16,185,129,0.3)" stroke="#34d399" stroke-width="1.5"/>
-                        <text x="76" y="83" font-size="9" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="bold">A. Bước vào hẻm</text>
-                        <rect x="126" y="68" width="76" height="24" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
-                        <text x="164" y="83" font-size="9" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="bold">B. Quay đầu lại</text>
-                    </svg>`;
-                case 'cinema2d':
-                    return `<svg viewBox="0 0 240 120" class="w-full h-full opacity-95">
-                        <circle cx="165" cy="48" r="24" fill="#fde047" opacity="0.85"/>
-                        <path d="M0 95 Q80 82 240 98 L240 120 L0 120 Z" fill="#1e1b4b"/>
-                        <circle cx="85" cy="54" r="9" fill="#ffffff"/>
-                        <path d="M75 65 L95 65 L98 86 L72 86 Z" fill="#f97316"/>
-                        <line x1="80" y1="86" x2="78" y2="102" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                        <line x1="90" y1="86" x2="93" y2="102" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                    </svg>`;
-                case 'math':
-                    return `<svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                        <line x1="30" y1="60" x2="210" y2="60" stroke="rgba(148,163,184,0.35)" stroke-width="1.5"/>
-                        <line x1="120" y1="15" x2="120" y2="105" stroke="rgba(148,163,184,0.35)" stroke-width="1.5"/>
-                        <path d="M35 85 Q75 15 120 60 T205 35" stroke="#38bdf8" stroke-width="3" fill="none"/>
-                        <rect x="135" y="25" width="44" height="44" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
-                        <path d="M135 69 A44 44 0 0 1 179 25" stroke="#fbbf24" stroke-width="2" fill="none"/>
-                        <text x="58" y="34" fill="#bae6fd" font-size="12" font-family="monospace">f(x) = sin(x)</text>
-                    </svg>`;
-                case 'horror':
-                    return `<svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                        <rect x="42" y="20" width="156" height="80" rx="8" fill="#451a03" stroke="#92400e" stroke-width="2.5"/>
-                        <line x1="42" y1="46" x2="198" y2="46" stroke="#78350f" stroke-width="2"/>
-                        <line x1="42" y1="73" x2="198" y2="73" stroke="#78350f" stroke-width="2"/>
-                        <circle cx="64" cy="33" r="7" fill="#dc2626"/>
-                        <text x="64" y="36" font-size="8" fill="#fff" text-anchor="middle" font-weight="bold">S</text>
-                        <rect x="80" y="29" width="85" height="8" rx="4" fill="#fca5a5" opacity="0.7"/>
-                        <rect x="80" y="56" width="65" height="8" rx="4" fill="#fed7aa" opacity="0.5"/>
-                        <rect x="80" y="82" width="95" height="8" rx="4" fill="#e7e5e4" opacity="0.4"/>
-                    </svg>`;
-                case 'whatif':
-                    return `<svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                        <circle cx="85" cy="60" r="26" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
-                        <path d="M72 48 Q85 55 95 45 Q102 62 88 74 Q74 68 72 48 Z" fill="#34d399"/>
-                        <text x="155" y="68" font-size="36" fill="#ffffff" font-weight="900" font-family="sans-serif">?</text>
-                        <circle cx="165" cy="34" r="5" fill="#fde047"/>
-                    </svg>`;
-                case 'invention3d':
-                    return `<svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                        <polygon points="120,22 175,50 175,92 120,112 65,92 65,50" fill="rgba(168,85,247,0.2)" stroke="#d8b4fe" stroke-width="2"/>
-                        <line x1="120" y1="22" x2="120" y2="68" stroke="#d8b4fe" stroke-width="1.5" stroke-dasharray="4,3"/>
-                        <line x1="65" y1="50" x2="120" y2="68" stroke="#d8b4fe" stroke-width="1.5"/>
-                        <line x1="175" y1="50" x2="120" y2="68" stroke="#d8b4fe" stroke-width="1.5"/>
-                        <circle cx="120" cy="68" r="12" fill="none" stroke="#f0abfc" stroke-width="2.5"/>
-                    </svg>`;
-                case 'animals':
-                default:
-                    return `<svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
-                        <rect x="45" y="62" width="24" height="38" rx="4" fill="#bef264"/>
-                        <rect x="85" y="42" width="24" height="58" rx="4" fill="#84cc16"/>
-                        <rect x="125" y="24" width="24" height="76" rx="4" fill="#facc15"/>
-                        <circle cx="182" cy="56" r="6" fill="#fff"/>
-                        <line x1="182" y1="62" x2="182" y2="84" stroke="#fff" stroke-width="3"/>
-                        <line x1="174" y1="70" x2="190" y2="70" stroke="#fff" stroke-width="3"/>
-                        <line x1="182" y1="84" x2="176" y2="100" stroke="#fff" stroke-width="3"/>
-                        <line x1="182" y1="84" x2="188" y2="100" stroke="#fff" stroke-width="3"/>
-                    </svg>`;
-            }
-        }
-
-        function renderPluginsGrid() {
+        function renderSinglePluginCard() {
             const grid = document.getElementById('plugins-grid');
-            const emptyState = document.getElementById('empty-state');
-            const resultCount = document.getElementById('result-count');
-            const resetBtn = document.getElementById('reset-filters-btn');
-
-            const isFiltered = filterState.search !== '' || filterState.tier !== 'all' || filterState.lang !== 'all' || filterState.style !== 'all';
-            resetBtn.classList.toggle('hidden', !isFiltered);
-            resetBtn.classList.toggle('inline-flex', isFiltered);
-
-            const filtered = PLUGINS_DATA.filter(plugin => {
-                // Search filter
-                if (filterState.search) {
-                    const haystack = `${plugin.title} ${plugin.shortDesc} ${plugin.cmdScript} ${plugin.cmdVideo} ${plugin.style} ${plugin.languages.join(' ')}`.toLowerCase();
-                    if (!haystack.includes(filterState.search)) return false;
-                }
-                // Tier filter
-                if (filterState.tier !== 'all' && plugin.tier !== filterState.tier) return false;
-                // Language filter
-                if (filterState.lang !== 'all' && !plugin.languages.includes(filterState.lang)) return false;
-                // Style filter
-                if (filterState.style !== 'all' && plugin.style !== filterState.style) return false;
-
-                return true;
-            });
-
-            resultCount.textContent = filtered.length;
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-
-            grid.innerHTML = filtered.map(plugin => `
+            grid.innerHTML = `
                 <article class="group bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-200/60 dark:hover:shadow-black/40 hover:-translate-y-1 transition-all duration-300 flex flex-col">
                     
                     <!-- Thumbnail Visual -->
-                    <div class="relative h-44 bg-gradient-to-br ${plugin.gradient} p-4 flex flex-col justify-between overflow-hidden">
-                        <!-- Decorative Vector Illustration -->
+                    <div class="relative h-44 bg-gradient-to-br ${PLUGIN.gradient} p-4 flex flex-col justify-between overflow-hidden">
                         <div class="absolute inset-0 pointer-events-none group-hover:scale-105 transition-transform duration-500">
-                            ${getCardIllustrationSVG(plugin.demoType)}
+                            <svg viewBox="0 0 240 120" class="w-full h-full opacity-90">
+                                <circle cx="65" cy="65" r="24" fill="#fef3c7" stroke="#1e293b" stroke-width="3"/>
+                                <circle cx="58" cy="60" r="2.5" fill="#1e293b"/><circle cx="72" cy="60" r="2.5" fill="#1e293b"/>
+                                <path d="M58 72 Q65 77 72 72" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M45 48 L85 48 L75 34 L55 34 Z" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+                                <path d="M110 75 Q145 35 185 55" stroke="#fbbf24" stroke-width="3" stroke-dasharray="5,4" fill="none"/>
+                                <polygon points="188,56 178,49 180,61" fill="#fbbf24"/>
+                                <circle cx="185" cy="78" r="16" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                                <polygon points="185,69 187,75 194,75 188,79 190,85 185,81 180,85 182,79 176,75 183,75" fill="#fde047"/>
+                            </svg>
                         </div>
 
                         <!-- Top Badges Row -->
                         <div class="relative z-10 flex items-center justify-between gap-2">
-                            ${getTierBadgeHTML(plugin.tier)}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400/95 text-slate-950 shadow-sm">
+                                <i data-lucide="crown" class="w-3 h-3 fill-slate-950"></i> ${PLUGIN.tier}
+                            </span>
                             <span class="px-2.5 py-1 rounded-lg bg-black/45 backdrop-blur-xs text-white text-[11px] font-medium border border-white/10">
-                                ${plugin.style}
+                                ${PLUGIN.style}
                             </span>
                         </div>
 
                         <!-- Bottom Command Pill -->
                         <div class="relative z-10 flex items-center justify-between">
                             <code class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-slate-100 font-mono text-[11px] border border-white/10">
-                                ${plugin.cmdScript}
+                                ${PLUGIN.cmdScript}
                             </code>
-                            <button onclick="openDemoModal('${plugin.id}')" title="Xem nhanh demo" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-xs flex items-center justify-center transition-all">
+                            <button onclick="openDemoModal()" title="Xem nhanh demo" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-xs flex items-center justify-center transition-all">
                                 <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
                             </button>
                         </div>
@@ -1188,72 +405,58 @@
                     <!-- Card Body -->
                     <div class="p-5 flex-1 flex flex-col">
                         <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-2">
-                            ${plugin.title}
+                            ${PLUGIN.title}
                         </h3>
 
                         <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed mb-4 flex-1">
-                            ${plugin.shortDesc}
+                            ${PLUGIN.shortDesc}
                         </p>
 
                         <!-- Metadata Tags -->
                         <div class="flex flex-wrap items-center gap-1.5 mb-5">
-                            ${plugin.languages.map(lang => `
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 text-xs font-medium">
-                                    <i data-lucide="globe" class="w-3 h-3 text-slate-400"></i>
-                                    ${lang}
-                                </span>
-                            `).join('')}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 text-xs font-medium">
+                                <i data-lucide="globe" class="w-3 h-3 text-slate-400"></i>
+                                Tiếng Việt
+                            </span>
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-medium">
                                 <i data-lucide="layers" class="w-3 h-3"></i>
-                                ${plugin.style}
+                                ${PLUGIN.style}
                             </span>
                         </div>
 
                         <!-- Action Buttons -->
                         <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                            <button onclick="openDetailModal('${plugin.id}')" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-blue-600 dark:hover:bg-blue-500 text-white dark:text-slate-900 dark:hover:text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <button onclick="openDetailModal()" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-blue-600 dark:hover:bg-blue-500 text-white dark:text-slate-900 dark:hover:text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                 Xem chi tiết
                             </button>
-                            <button onclick="openDemoModal('${plugin.id}')" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <button onclick="openDemoModal()" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <i data-lucide="play-circle" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
                                 Xem demo
                             </button>
                         </div>
                     </div>
                 </article>
-            `).join('');
-
-            lucide.createIcons();
+            `;
         }
 
         // =====================================================================
-        // 4. MODAL CHI TIẾT PLUGIN ("Xem chi tiết")
+        // MODAL CHI TIẾT PLUGIN ("Xem chi tiết")
         // =====================================================================
-        function openDetailModal(pluginId) {
-            const plugin = PLUGINS_DATA.find(p => p.id === pluginId);
-            if (!plugin) return;
+        function openDetailModal() {
+            document.getElementById('detail-badge').textContent = `Gói ${PLUGIN.tier}`;
+            document.getElementById('detail-style-tag').textContent = PLUGIN.style;
+            document.getElementById('detail-lang-tag').textContent = PLUGIN.languages.join(' • ');
+            document.getElementById('detail-modal-title').textContent = PLUGIN.title;
+            document.getElementById('detail-modal-subtitle').textContent = PLUGIN.shortDesc;
 
-            currentDetailPlugin = plugin;
-
-            // Update Header Banner
-            const banner = document.getElementById('detail-header-banner');
-            banner.className = `relative p-6 sm:p-8 text-white bg-gradient-to-r ${plugin.gradient}`;
-
-            document.getElementById('detail-badge').textContent = `Gói ${plugin.tier}`;
-            document.getElementById('detail-style-tag').textContent = plugin.style;
-            document.getElementById('detail-lang-tag').textContent = plugin.languages.join(' • ');
-            document.getElementById('detail-modal-title').textContent = plugin.title;
-            document.getElementById('detail-modal-subtitle').textContent = plugin.shortDesc;
-
-            // 1. Gồm 2 lệnh (với nút copy)
             document.getElementById('detail-commands-box').innerHTML = `
                 <div class="p-3.5 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <span class="block text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">1. Lệnh tạo kịch bản</span>
-                        <code class="font-mono text-xs sm:text-sm text-blue-400 font-semibold truncate block">${plugin.cmdScript}</code>
+                        <code class="font-mono text-xs sm:text-sm text-blue-400 font-semibold truncate block">${PLUGIN.cmdScript}</code>
                     </div>
-                    <button onclick="copyCommand('${plugin.cmdScript}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center gap-1 shrink-0 transition-colors">
+                    <button onclick="copyCommand('${PLUGIN.cmdScript}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center gap-1 shrink-0 transition-colors">
                         <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                         Copy
                     </button>
@@ -1261,25 +464,23 @@
                 <div class="p-3.5 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <span class="block text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">2. Lệnh dựng video</span>
-                        <code class="font-mono text-xs sm:text-sm text-emerald-400 font-semibold truncate block">${plugin.cmdVideo}</code>
+                        <code class="font-mono text-xs sm:text-sm text-emerald-400 font-semibold truncate block">${PLUGIN.cmdVideo}</code>
                     </div>
-                    <button onclick="copyCommand('${plugin.cmdVideo}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center gap-1 shrink-0 transition-colors">
+                    <button onclick="copyCommand('${PLUGIN.cmdVideo}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center gap-1 shrink-0 transition-colors">
                         <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                         Copy
                     </button>
                 </div>
             `;
 
-            // 2. Video làm ra
-            document.getElementById('detail-video-specs').innerHTML = plugin.videoSpecs.map(spec => `
+            document.getElementById('detail-video-specs').innerHTML = PLUGIN.videoSpecs.map(spec => `
                 <li class="flex items-start gap-2.5">
                     <i data-lucide="check-circle-2" class="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5"></i>
                     <span>${spec}</span>
                 </li>
             `).join('');
 
-            // 3. Cách dùng
-            document.getElementById('detail-steps').innerHTML = plugin.steps.map((step, index) => `
+            document.getElementById('detail-steps').innerHTML = PLUGIN.steps.map((step, index) => `
                 <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
                     <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${index + 1}</span>
                     <div>
@@ -1289,36 +490,30 @@
                 </div>
             `).join('');
 
-            // 4. Bạn nhận được
-            document.getElementById('detail-deliverables').innerHTML = plugin.deliverables.map(item => `
+            document.getElementById('detail-deliverables').innerHTML = PLUGIN.deliverables.map(item => `
                 <li class="flex items-start gap-2">
                     <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5"></i>
                     <span>${item}</span>
                 </li>
             `).join('');
 
-            // 5. Cần chuẩn bị
-            document.getElementById('detail-requirements').innerHTML = plugin.requirements.map(req => `
+            document.getElementById('detail-requirements').innerHTML = PLUGIN.requirements.map(req => `
                 <li class="flex items-start gap-2">
                     <i data-lucide="dot" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
                     <span>${req}</span>
                 </li>
             `).join('');
 
-            // 6. Lưu ý kỹ thuật
-            document.getElementById('detail-tech-note').textContent = plugin.techNote;
+            document.getElementById('detail-tech-note').textContent = PLUGIN.techNote;
 
-            // Action Buttons inside Detail Modal
             document.getElementById('detail-demo-trigger').onclick = () => {
                 closeDetailModal();
-                openDemoModal(plugin.id);
+                openDemoModal();
             };
 
-            const installBtn = document.getElementById('detail-install-btn');
-            installBtn.querySelector('span').textContent = plugin.tier === 'Miễn phí' ? 'Tải Plugin Miễn Phí' : `Nhận Plugin (${plugin.tier})`;
-            installBtn.onclick = () => {
-                copyCommand(`${plugin.cmdScript} && ${plugin.cmdVideo}`);
-                showToast(`Đã chuẩn bị gói cài đặt "${plugin.title}" & sao chép lệnh khởi chạy!`);
+            document.getElementById('detail-install-btn').onclick = () => {
+                copyCommand(`${PLUGIN.cmdScript} && ${PLUGIN.cmdVideo}`);
+                showToast(`Đã chuẩn bị gói cài đặt "${PLUGIN.title}" & sao chép lệnh khởi chạy!`);
             };
 
             document.getElementById('detail-modal').classList.remove('hidden');
@@ -1332,81 +527,32 @@
         }
 
         // =====================================================================
-        // 5. TRÌNH PHÁT DEMO TƯƠNG TÁC ("Xem demo" - HTML5 Canvas Animation)
+        // TRÌNH PHÁT DEMO HOẠT HÌNH LỊCH SỬ
         // =====================================================================
         let demoAnimId = null;
         let demoStartTime = 0;
         let demoElapsed = 0;
         let demoIsPlaying = true;
-        const DEMO_DURATION = 12000; // 12 seconds loop
+        const DEMO_DURATION = 12000;
 
-        const DEMO_SCENES_SCRIPT = {
-            history: [
-                'Cảnh 1: Bản đồ chiến dịch Đại Việt tự động khoanh vùng & vẽ mũi tên tiến quân...',
-                'Cảnh 2: Nhân vật Chibi đầu hạt đậu xuất hiện giải thích chiến thuật cọc ngầm...',
-                'Cảnh 3: Hiệu ứng thủy triều rút, khói lửa chiến trường & SFX trống trận dồn dập...',
-                'Cảnh 4: Tổng kết chiến thắng lịch sử + Thẻ kêu gọi đăng ký kênh!'
-            ],
-            pov: [
-                'Cảnh 1: Góc nhìn thứ nhất - Bạn mở mắt thấy mình đang ngồi ở quán trà đá vỉa hè năm 2008...',
-                'Cảnh 2: Chiếc điện thoại Nokia trên bàn bất ngờ đổ chuông từ số lạ...',
-                'Cảnh 3: [TƯƠNG TÁC] Bạn chọn A: Nghe máy ngay hay B: Bỏ đi? (Đếm ngược 5s)',
-                'Cảnh 4: Thống kê 78% khán giả đã chọn A & Hé lộ cái kết bất ngờ!'
-            ],
-            cinema2d: [
-                'Cảnh 1: Khung hình hoàng hôn điện ảnh - Người que hoodie đỏ cam đứng trước chân trời...',
-                'Cảnh 2: Mô phỏng lực hấp dẫn bẻ cong không gian 100% vẽ bằng code vector...',
-                'Cảnh 3: Hiệu ứng ánh sáng Rim Light chuyển động mượt mà ở 60 FPS...',
-                'Cảnh 4: Đúc kết thông điệp khoa học & Outro tối giản.'
-            ],
-            math: [
-                'Cảnh 1: Nền xanh navy sâu thẳm mở ra hệ trục tọa độ Oxy chuyển động...',
-                'Cảnh 2: Dựng hình vuông tỷ lệ vàng & vẽ đường cong xoắn ốc Fibonacci...',
-                'Cảnh 3: Biến đổi công thức LaTeX từng bước chứng minh trực quan...',
-                'Cảnh 4: Ứng dụng của dãy Fibonacci trong tự nhiên & Kết thúc bài giảng.'
-            ],
-            horror: [
-                'Cảnh 1: Bảng gỗ xếp hạng huyền bí hiện lên giữa màn sương mù dày đặc...',
-                'Cảnh 2: Đóng dấu sáp đỏ xếp hạng Tier S - Chuyển cảnh zoom mượt dưới 3.5 giây...',
-                'Cảnh 3: Tạo hình minh họa thực thể kỳ bí theo mô tả truyền thuyết dân gian...',
-                'Cảnh 4: Lời cảnh báo cuối đêm & Bình chọn câu chuyện đáng sợ nhất.'
-            ],
-            whatif: [
-                'Cảnh 1: Trái Đất bất ngờ ngừng quay trong 5 giây - Đồ họa vector tự động...',
-                'Cảnh 2: Hiển thị thông số vận tốc gió 1.670 km/h với chữ động nổi bật...',
-                'Cảnh 3: Minh họa biến đổi đại dương & khí quyển trực quan dễ hiểu...',
-                'Cảnh 4: Tổng kết giả định khoa học song ngữ Anh - Việt.'
-            ],
-            invention3d: [
-                'Cảnh 1: Khối mô hình 3D phát minh xoay 360 độ trong không gian studio...',
-                'Cảnh 2: Kích hoạt chế độ nhìn xuyên thấu (X-Ray) lộ rõ hệ thống bánh răng...',
-                'Cảnh 3: Đường chỉ dẫn kỹ thuật (Callout) tự động gọi tên từng chi tiết máy...',
-                'Cảnh 4: Mô phỏng vận hành thực tế & Tổng kết giá trị phát minh.'
-            ],
-            animals: [
-                'Cảnh 1: So sánh kích thước khổng lồ với bóng người chuẩn cao 1m75...',
-                'Cảnh 2: Thanh chỉ số lực cắn (PSI) & cân nặng chạy số động trực quan...',
-                'Cảnh 3: Phục dựng sinh vật tiền sử chuyển động 2.5D dưới đáy đại dương...',
-                'Cảnh 4: Bảng xếp hạng sinh tồn & Câu hỏi thảo luận.'
-            ]
-        };
+        const HISTORY_SCENES = [
+            'Cảnh 1: Bản đồ chiến dịch Đại Việt tự động khoanh vùng & vẽ mũi tên tiến quân...',
+            'Cảnh 2: Nhân vật Chibi đầu hạt đậu xuất hiện giải thích chiến thuật cọc ngầm...',
+            'Cảnh 3: Hiệu ứng thủy triều rút, khói lửa chiến trường & SFX trống trận dồn dập...',
+            'Cảnh 4: Tổng kết chiến thắng lịch sử + Thẻ kêu gọi đăng ký kênh!'
+        ];
 
-        function openDemoModal(pluginId) {
-            const plugin = PLUGINS_DATA.find(p => p.id === pluginId);
-            if (!plugin) return;
-
-            currentDemoPlugin = plugin;
-            document.getElementById('demo-modal-title').textContent = `Demo: ${plugin.title} (${plugin.style})`;
+        function openDemoModal() {
+            document.getElementById('demo-modal-title').textContent = `Demo: ${PLUGIN.title} (${PLUGIN.style})`;
 
             document.getElementById('demo-open-detail-btn').onclick = () => {
                 closeDemoModal();
-                openDetailModal(plugin.id);
+                openDetailModal();
             };
 
             document.getElementById('demo-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
-            // Reset & start canvas loop
             demoElapsed = 0;
             demoStartTime = performance.now();
             demoIsPlaying = true;
@@ -1460,26 +606,19 @@
         }
 
         function renderDemoFrame(now, forceSingle = false) {
-            if (!currentDemoPlugin) return;
-
             if (demoIsPlaying) {
                 demoElapsed = (now - demoStartTime) % DEMO_DURATION;
             }
 
-            const progress = demoElapsed / DEMO_DURATION; // 0 -> 1
+            const progress = demoElapsed / DEMO_DURATION;
             const sceneIndex = Math.min(3, Math.floor(progress * 4));
-            const sceneProgress = (progress * 4) % 1;
 
-            // Update UI HUD
             document.getElementById('demo-progress-bar').style.width = `${progress * 100}%`;
             const sec = Math.floor(demoElapsed / 1000);
             document.getElementById('demo-timer').textContent = `00:${sec.toString().padStart(2, '0')} / 00:12`;
             document.getElementById('demo-scene-indicator').textContent = `Cảnh ${sceneIndex + 1} / 4`;
+            document.getElementById('demo-subtitle-box').textContent = HISTORY_SCENES[sceneIndex];
 
-            const captions = DEMO_SCENES_SCRIPT[currentDemoPlugin.demoType] || DEMO_SCENES_SCRIPT.whatif;
-            document.getElementById('demo-subtitle-box').textContent = captions[sceneIndex];
-
-            // Highlight active scene button
             document.querySelectorAll('.demo-scene-btn').forEach((btn, idx) => {
                 if (idx === sceneIndex) {
                     btn.className = 'demo-scene-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white';
@@ -1488,7 +627,6 @@
                 }
             });
 
-            // Draw on Responsive Canvas
             const canvas = document.getElementById('demo-canvas');
             const rect = canvas.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
@@ -1505,7 +643,50 @@
             const h = rect.height;
             const t = demoElapsed / 1000;
 
-            drawPluginScene(ctx, w, h, t, sceneIndex, sceneProgress, currentDemoPlugin);
+            ctx.clearRect(0, 0, w, h);
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#451a03');
+            grad.addColorStop(1, '#1c1917');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Map tactical arrow
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.moveTo(w * 0.25, h * 0.6);
+            ctx.quadraticCurveTo(w * 0.5, h * 0.25, w * 0.72, h * 0.48);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Chibi Bean Character
+            const bx = w * 0.3 + Math.sin(t * 4) * 5;
+            const by = h * 0.52 + Math.abs(Math.sin(t * 6)) * -8;
+            ctx.fillStyle = '#fef3c7';
+            ctx.beginPath();
+            ctx.arc(bx, by, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#1e293b';
+            ctx.stroke();
+
+            // Eyes
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(bx - 10, by - 4, 3.5, 0, Math.PI * 2);
+            ctx.arc(bx + 10, by - 4, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Countryball
+            const cx = w * 0.72;
+            const cy = h * 0.5;
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fde047';
+            ctx.stroke();
 
             ctx.restore();
 
@@ -1514,221 +695,9 @@
             }
         }
 
-        function drawPluginScene(ctx, w, h, t, sceneIdx, sceneProg, plugin) {
-            ctx.clearRect(0, 0, w, h);
-
-            // Background by theme
-            if (plugin.demoType === 'math') {
-                ctx.fillStyle = '#071329';
-                ctx.fillRect(0, 0, w, h);
-                // Moving grid
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
-                ctx.lineWidth = 1;
-                const step = 32;
-                const offset = (t * 15) % step;
-                for (let x = offset; x < w; x += step) {
-                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-                }
-                for (let y = offset; y < h; y += step) {
-                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-                }
-                // Sine wave & Fibonacci circle
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                for (let x = 40; x < w - 40; x += 4) {
-                    const y = h * 0.45 + Math.sin((x * 0.025) + t * 3) * (35 + sceneIdx * 10);
-                    if (x === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-
-                // Golden box
-                const boxSize = Math.min(w, h) * 0.28;
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(w * 0.5 - boxSize / 2, h * 0.45 - boxSize / 2, boxSize, boxSize);
-                ctx.fillStyle = '#bae6fd';
-                ctx.font = '600 15px "JetBrains Mono", monospace';
-                ctx.fillText(`φ = 1.6180339... | Cảnh ${sceneIdx + 1}`, w * 0.5 - 105, h * 0.22);
-
-            } else if (plugin.demoType === 'cinema2d') {
-                // Sunset gradient
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, '#1e1b4b');
-                grad.addColorStop(0.55, '#be123c');
-                grad.addColorStop(1, '#f97316');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                // Sun
-                ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
-                ctx.beginPath();
-                ctx.arc(w * 0.68, h * 0.42 - Math.sin(t) * 6, 46, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Ground
-                ctx.fillStyle = '#090d16';
-                ctx.fillRect(0, h * 0.72, w, h * 0.28);
-
-                // Stickman with orange-red hoodie
-                const sx = w * 0.35 + Math.sin(t * 1.5) * 12;
-                const sy = h * 0.72;
-                // Legs
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(sx - 6, sy - 24); ctx.lineTo(sx - 10, sy);
-                ctx.moveTo(sx + 6, sy - 24); ctx.lineTo(sx + 10, sy);
-                ctx.stroke();
-                // Hoodie body
-                ctx.fillStyle = '#ea580c';
-                ctx.beginPath();
-                ctx.roundRect(sx - 14, sy - 54, 28, 32, 8);
-                ctx.fill();
-                // Head
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(sx, sy - 66, 12, 0, Math.PI * 2);
-                ctx.fill();
-
-            } else if (plugin.demoType === 'history') {
-                const grad = ctx.createLinearGradient(0, 0, w, h);
-                grad.addColorStop(0, '#451a03');
-                grad.addColorStop(1, '#1c1917');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                // Map tactical arrow
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 4;
-                ctx.setLineDash([8, 6]);
-                ctx.beginPath();
-                ctx.moveTo(w * 0.25, h * 0.6);
-                ctx.quadraticCurveTo(w * 0.5, h * 0.25, w * 0.72, h * 0.48);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                // Chibi Bean Character
-                const bx = w * 0.3 + Math.sin(t * 4) * 5;
-                const by = h * 0.52 + Math.abs(Math.sin(t * 6)) * -8;
-                ctx.fillStyle = '#fef3c7';
-                ctx.beginPath();
-                ctx.arc(bx, by, 32, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.lineWidth = 3;
-                ctx.strokeStyle = '#1e293b';
-                ctx.stroke();
-                // Eyes
-                ctx.fillStyle = '#1e293b';
-                ctx.beginPath();
-                ctx.arc(bx - 10, by - 4, 3.5, 0, Math.PI * 2);
-                ctx.arc(bx + 10, by - 4, 3.5, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Countryball
-                const cx = w * 0.72;
-                const cy = h * 0.5;
-                ctx.fillStyle = '#dc2626';
-                ctx.beginPath();
-                ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = '#fde047';
-                ctx.stroke();
-
-            } else if (plugin.demoType === 'pov') {
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, '#064e3b');
-                grad.addColorStop(1, '#020617');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                // Walking camera bobbing
-                const bobX = Math.cos(t * 4) * 6;
-                const bobY = Math.sin(t * 8) * 5;
-
-                // Street perspective lines
-                ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(w * 0.15 + bobX, h * 0.18 + bobY, w * 0.7, h * 0.55);
-
-                // Interactive Choice Cards
-                const cardW = Math.min(180, w * 0.36);
-                ctx.fillStyle = sceneIdx >= 2 ? 'rgba(16, 185, 129, 0.35)' : 'rgba(255,255,255,0.1)';
-                ctx.strokeStyle = '#34d399';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(w * 0.5 - cardW - 12, h * 0.42, cardW, 48, 10);
-                ctx.fill(); ctx.stroke();
-
-                ctx.fillStyle = 'rgba(255,255,255,0.08)';
-                ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-                ctx.beginPath();
-                ctx.roundRect(w * 0.5 + 12, h * 0.42, cardW, 48, 10);
-                ctx.fill(); ctx.stroke();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 13px Inter, sans-serif';
-                ctx.fillText('A. Tiến thẳng (78%)', w * 0.5 - cardW + 4, h * 0.42 + 29);
-                ctx.fillText('B. Rẽ trái (22%)', w * 0.5 + 32, h * 0.42 + 29);
-
-            } else {
-                // Generic Sleek Visualization for Horror, WhatIf, Invention3D, Animals
-                const grad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.65);
-                grad.addColorStop(0, '#1e293b');
-                grad.addColorStop(1, '#020617');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                // Animated Bars / Rings
-                const centerX = w / 2;
-                const centerY = h * 0.45;
-                ctx.strokeStyle = plugin.accentColor;
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, 45 + Math.sin(t * 4) * 6, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.setLineDash([10, 6]);
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, 68, t, t + Math.PI * 1.5);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                // Dynamic stat bars
-                for (let i = 0; i < 3; i++) {
-                    const barW = 90 + Math.sin(t * 3 + i) * 35;
-                    ctx.fillStyle = i === sceneIdx % 3 ? plugin.accentColor : 'rgba(255,255,255,0.2)';
-                    ctx.beginPath();
-                    ctx.roundRect(centerX - 60, centerY - 22 + i * 18, barW, 10, 5);
-                    ctx.fill();
-                }
-            }
-        }
-
         // =====================================================================
-        // 6. NOTIFY MODAL & UTILITIES (COPY, TOAST)
+        // UTILITIES (COPY, TOAST)
         // =====================================================================
-        function openNotifyModal() {
-            document.getElementById('notify-modal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeNotifyModal() {
-            document.getElementById('notify-modal').classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-
-        function handleNotifySubmit(e) {
-            e.preventDefault();
-            const contact = document.getElementById('notify-contact').value.trim();
-            const topic = document.getElementById('notify-topic').value;
-            if (!contact) return;
-
-            closeNotifyModal();
-            e.target.reset();
-            showToast(`Đăng ký thành công! Chúng tôi sẽ báo tới "${contact}" khi có plugin chủ đề ${topic}.`);
-        }
-
         function copyCommand(text) {
             const textarea = document.createElement('textarea');
             textarea.value = text;
