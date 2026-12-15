@@ -14,6 +14,7 @@
 
 // ---- Danh sách skill đang bán. Sửa ở đây khi thêm skill / đổi giá / đổi số suất.
 const PLUGINS = {
+  nhinxuyen: { title: "Nhìn Xuyên Studio", price: 149000, max: 10, soldStart: 3, file: "nhinxuyen-studio-plugin.zip" },
   quansu: { title: 'Quân Sự Studio', price: 99000, max: 15, soldStart: 7, file: 'quansu-studio-plugin.zip' },
   // vidu_mienphi: { title: 'Skill miễn phí', price: 0, max: 0, soldStart: 0, file: 'vidu.zip' },  // max 0 = không giới hạn
 };

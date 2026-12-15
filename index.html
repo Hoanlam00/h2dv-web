@@ -522,8 +522,37 @@
         // ==== HẾT PLUGIN: quansu ====
 
         // ==== CÁC PLUGIN THÊM BẰNG FORM (tools/them_plugin.py) ====
+        // ==== PLUGIN: nhinxuyen ====
+        const P_NHINXUYEN = {
+            id: "nhinxuyen",
+            title: "Nhìn Xuyên Studio",
+            tier: "VIP",
+            languages: ["Tiếng Việt", "Tiếng Anh", "Tiếng Hàn", "Tiếng Nhật"],
+            style: "Ký hoạ chì + X-ray xanh/đỏ",
+            duration: "10–11 phút",
+            shortDesc: "Hai nhân vật, hai thói quen, N năm sau ai già nhanh hơn? Ký hoạ chì đen trắng với lớp X-ray xanh/đỏ phát sáng soi vào tim, gân, xương, kèm biểu đồ, số đếm và bảng tỉ số theo từng hiệp. Kịch bản 10–11 phút theo khung kênh gốc, mọi con số lấy từ nghiên cứu thật.",
+            cmdScript: "/kich-ban-nhinxuyen",
+            cmdVideo: "/lam-video-nhinxuyen",
+            gradient: "from-emerald-700 via-slate-800 to-red-800",
+            videoSpecs: ["Full HD 1080p (1920x1080), dài 10–11 phút (có bản ngắn 7–8 phút); kịch bản tiếng Việt, Anh (nhân vật người Mỹ), Hàn hoặc Nhật.", "Ảnh ký hoạ chì kiểu manhwa đen trắng, giữ mặt hai nhân vật qua mọi cảnh bằng ảnh tham chiếu; khoảng 3 giây đổi hình một lần.", "Lớp X-ray xanh/đỏ phát sáng và \"thở\" trên đúng cơ quan đang nói: phe thắng hiệp tô xanh, phe thua tô đỏ.", "Tiêu đề tô màu, màn chia đôi, biểu đồ cột, số đếm, con dấu, dấu X, thẻ chương mốc giờ, bảng tỉ số theo từng hiệp — vẽ bằng code, không cần ảnh.", "3 khung kể chuyện của kênh gốc: đấu N hiệp, thực chiến một ngày, chiếc thang; mỗi video 4–7 nghiên cứu thật có nguồn.", "Không phụ đề (bật được khi cần); nhạc nền + hiệu ứng âm thanh, chuẩn âm lượng YouTube −14 LUFS."],
+            steps: [{"title": "Gõ lệnh tạo kịch bản", "desc": "Nhập /kich-ban-nhinxuyen kèm đề tài, ví dụ \"Ngồi 8 tiếng vs đứng 8 tiếng, 10 năm sau\" (để trống để Claude gợi ý 10 đề). Chọn ngôn ngữ, Claude nghiên cứu và xuất trọn bộ file."}, {"title": "Tạo voice và ảnh AI", "desc": "Dán file 02-VOICE (đã tách đoạn bằng |) vào công cụ giọng đọc; tạo ảnh theo file 04-ANH-AI: nhân vật C01, C02 trước, rồi ảnh cảnh A001… và bản X-ray bằng prompt sửa."}, {"title": "Gõ lệnh dựng video", "desc": "Chạy /lam-video-nhinxuyen và chỉ vào thư mục dự án: Claude nhập ảnh theo mã, gửi bảng xem nhanh và bản xem trước 30 giây. Duyệt xong, bấm đúp file .bat để xuất video."}],
+            deliverables: ["Kịch bản 10–11 phút + file voice tách đoạn bằng | + bản đọc liền mạch.", "Kế hoạch hình, danh sách prompt ảnh AI tiếng Anh + prompt sửa X-ray, bảng số liệu và nguồn nghiên cứu.", "Video MP4 1080p đã trộn giọng đọc, nhạc và hiệu ứng âm thanh; sửa từng cảnh theo mã mà không dựng lại cả video.", "10 tiêu đề, 3 phương án thumbnail kèm prompt ảnh nền, mô tả có nguồn, 20 tag, bình luận ghim."],
+            requirements: ["Tài khoản Claude trả phí và ứng dụng Claude trên máy tính.", "Kết nối một thư mục trên máy với Claude để nhận kịch bản, voice, ảnh và video.", "Công cụ tạo ảnh AI có ảnh tham chiếu và sửa ảnh (Google Flow / Whisk, ChatGPT, Midjourney…) và công cụ tạo voice cho ngôn ngữ bạn làm.", "Máy Windows có card đồ hoạ (khuyên dùng): bấm đúp 1 file .bat, video 11 phút dựng khoảng 6 phút. Không có card thì dựng trên cloud, khoảng 12 phút."],
+            techNote: "Ảnh do bạn tạo theo prompt plugin viết sẵn; plugin nhập ảnh theo mã, tự đo độ khớp nét của bản X-ray và báo bản lệch, ảnh lỗi thì thử cắt cận trước khi bảo tạo lại.",
+            cover: "images/nhinxuyen-cover.jpg",
+            price: 149000,
+            ownership: "sở hữu mãi",
+            slots: {"total": 10, "left": 7},
+            orderPrefix: "NHINXUYEN",
+            perks: ["Skill viết kịch bản và skill dựng video Nhìn Xuyên Studio (Việt • Anh • Hàn • Nhật)", "Video hướng dẫn cài đặt và sử dụng", "Nhóm Zalo hỗ trợ, cập nhật trọn đời"],
+            needNote: "Cần tài khoản Claude trả phí và ứng dụng Claude trên máy tính.",
+            sampleChannel: {"name": "@momrihak", "url": "https://www.youtube.com/@momrihak"},
+            guideVideo: "videos/huong-dan-nhinxuyen.mp4",
+            guidePoster: "videos/huong-dan-nhinxuyen.jpg"
+        };
+        // ==== HẾT PLUGIN: nhinxuyen ====
 
-        const PLUGINS = [QUANSU];
+        const PLUGINS = [QUANSU, P_NHINXUYEN];
         let PLUGIN = PLUGINS[0];
 
         // =====================================================================
