@@ -107,9 +107,6 @@
             <a href="#skills" data-nav="skills" class="nav-item flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors">
                 <i data-lucide="layout-grid" class="w-5 h-5"></i> Skill ngách Youtube
             </a>
-            <a href="#nap-tien" data-nav="nap-tien" class="nav-item flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors">
-                <i data-lucide="wallet" class="w-5 h-5"></i> Nạp Tiền
-            </a>
             <a href="#don-hang" data-nav="don-hang" class="nav-item flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors">
                 <i data-lucide="receipt-text" class="w-5 h-5"></i> Đơn Hàng
             </a>
@@ -198,7 +195,7 @@
                     <div class="flex flex-wrap items-center gap-2 mb-3">
                         <span id="detail-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-white/20 backdrop-blur-xs">VIP</span>
                         <span id="detail-style-tag" class="px-2.5 py-1 rounded-full text-xs font-medium bg-black/25">Bản đồ vệ tinh + ảnh thật</span>
-                        <span id="detail-lang-tag" class="px-2.5 py-1 rounded-full text-xs font-medium bg-black/25">Tiếng Việt</span>
+                        <span id="detail-lang-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-900 shadow">Tiếng Việt</span>
                     </div>
 
                     <h2 id="detail-modal-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Quân Sự Studio</h2>
@@ -564,7 +561,7 @@
         }
         function showView() {
             const v = (location.hash || '#skills').slice(1);
-            const name = ['skills', 'nap-tien', 'don-hang'].includes(v) ? v : 'skills';
+            const name = ['skills', 'don-hang'].includes(v) ? v : 'skills';
             document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('hidden', el.dataset.view !== name));
             document.querySelectorAll('.nav-item').forEach(el => {
                 const on = el.dataset.nav === name;
@@ -835,7 +832,7 @@
         function renderPluginCards() {
             const grid = document.getElementById('plugins-grid');
             document.getElementById('plugin-count').textContent = PLUGINS.length;
-            grid.innerHTML = PLUGINS.map(PLUGIN => `
+            grid.innerHTML = [...PLUGINS].reverse().map(PLUGIN => `
                 <article class="group bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-200/60 dark:hover:shadow-black/40 hover:-translate-y-1 transition-all duration-300 flex flex-col">
                     
                     <!-- Ảnh bìa + nút Video hướng dẫn -->
@@ -854,8 +851,11 @@
                         <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                             ${PLUGIN.title}
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950"><i data-lucide="crown" class="w-3 h-3 fill-slate-950"></i> ${PLUGIN.tier}</span>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 text-[11px] font-medium"><i data-lucide="globe" class="w-3 h-3 text-slate-400"></i> ${PLUGIN.languages.map(l => l.replace('Tiếng ', '')).join(' • ')}</span>
                         </h3>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300"><i data-lucide="globe" class="w-3.5 h-3.5"></i> Ngôn ngữ:</span>
+                            ${PLUGIN.languages.map(l => `<span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold shadow-sm">${l}</span>`).join('')}
+                        </div>
 
                         <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed mb-4 flex-1">
                             ${PLUGIN.shortDesc}
