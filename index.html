@@ -133,6 +133,29 @@
             </div>
         </div>
 
+        <!-- Mô tả Skill ngách -->
+        <div class="max-w-5xl mb-5">
+            <p class="text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
+                Mỗi plugin là một bộ skill cho Claude, <strong class="text-slate-900 dark:text-white">tự động viết kịch bản và dựng video ngay trên máy của bạn</strong>: từ gợi ý đề tài, nghiên cứu số liệu, kịch bản, prompt ảnh AI cho đến file MP4 1080p cùng tiêu đề, thumbnail, mô tả và tag. Mua một lần, sở hữu mãi, <strong class="text-blue-600 dark:text-blue-400">không giới hạn số lượng video</strong>.
+            </p>
+        </div>
+
+        <!-- Thông báo & Chú ý -->
+        <div class="max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <div class="rounded-2xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-4 sm:p-5">
+                <h2 class="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-2"><i data-lucide="gift" class="w-4 h-4"></i> Thông báo</h2>
+                <p class="text-sm leading-relaxed text-slate-800 dark:text-slate-200"><strong>Mua plugin được tặng kèm tut Tạo, Sử dụng và Quản lý GA (Google AdSense)</strong> để bật kiếm tiền cho kênh.</p>
+            </div>
+            <div class="rounded-2xl border border-red-200 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 p-4 sm:p-5">
+                <h2 class="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-red-700 dark:text-red-300 mb-2"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Chú ý</h2>
+                <ul class="text-sm leading-relaxed text-slate-800 dark:text-slate-200 space-y-1 list-disc pl-5">
+                    <li>Cần tài khoản Claude trả phí và ứng dụng Claude trên máy tính.</li>
+                    <li>Mỗi plugin chỉ mở bán số suất giới hạn, hết suất sẽ đóng.</li>
+                    <li>Cần hỗ trợ cài đặt: nhắn Zalo <strong>0849.840.999</strong>.</li>
+                </ul>
+            </div>
+        </div>
+
         <!-- Plugins Grid -->
         <div id="plugins-grid" class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-6 max-w-5xl">
             <!-- Các thẻ plugin được tạo bằng JavaScript -->
@@ -840,7 +863,7 @@
                         ${PLUGIN.cover
                             ? `<img src="${PLUGIN.cover}" alt="${PLUGIN.title}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
                             : `<svg viewBox="0 0 240 120" class="absolute inset-0 w-full h-full opacity-90">${PLUGIN.thumbSvg}</svg>`}
-                        ${(PLUGIN.guideVideo || PLUGIN.demoDraw) ? `<button onclick="openDemoModal('${PLUGIN.id}')" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full bg-black/70 hover:bg-white text-white hover:text-slate-950 backdrop-blur-md border border-white/20 text-xs font-bold shadow-lg transition-all active:scale-95">
+                        ${(PLUGIN.guideVideo || PLUGIN.demoDraw) ? `<button onclick="openDemoModal('${PLUGIN.id}')" class="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full bg-black/70 hover:bg-white text-white hover:text-slate-950 backdrop-blur-md border border-white/20 text-xs font-bold shadow-lg transition-all active:scale-95">
                             <span class="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center"><i data-lucide="play" class="w-3 h-3 fill-current"></i></span>
                             ${PLUGIN.guideVideo ? 'Video hướng dẫn' : 'Xem demo'}
                         </button>` : ''}
